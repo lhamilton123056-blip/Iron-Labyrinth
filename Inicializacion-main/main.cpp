@@ -1,16 +1,154 @@
 //   ########## PRUEBA BASE ##########
 
-
 #include <raylib.h> // Libreria para desarrollo de videojuegos
 #include <iostream>
 #include <string>
 
-struct Jugador{ // Creacion de estructura jugador
-    Vector2 posicion;
-    float velocidad;
+class Jugador{
+    private:
+        Vector2 posicion;
+        Vector2 origin;
+        float velocidad;
+        Texture2D caminar[8];
+        Texture2D reposo;
+        Rectangle source;
+        Rectangle dest;
+        int frameActual;
+        float tiempoAnimacion;
+        float duracionFrame;
+        bool mirandoIzquierda;
+
+        bool moviendose;
+    public:
+        Jugador(double, double, double);
+        void CargarTexturas();
+        void Mover( float);
+        void ActualizarAnimacion(float);
+        void Dibujar();
+        void LiberarRecursos();
+        Texture2D get_caminar();
 };
 
-Jugador teclas(Jugador jugador, float dt);
+void Jugador::CargarTexturas(){
+        reposo = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_wide.png");
+        caminar[0] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk0.png");
+        caminar[1] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk1.png");
+        caminar[2] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk2.png");
+        caminar[3] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk3.png");
+        caminar[4] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk4.png");
+        caminar[5] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk5.png");
+        caminar[6] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk6.png");
+        caminar[7] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk7.png");
+}
+void Jugador::Mover(float dt){
+        moviendose = false;
+
+        mirandoIzquierda = false;
+
+
+
+
+        //Si alguna tecla se presiona se mueve de coordenada(posicion)
+        if (IsKeyDown(KEY_UP)){
+            moviendose = true;
+            posicion.y -= velocidad * dt;
+        }
+        if (IsKeyDown(KEY_DOWN)){
+            posicion.y += velocidad * dt;
+            moviendose = true;
+        }
+        if (IsKeyDown(KEY_LEFT)){
+            moviendose = true;
+            posicion.x -= velocidad * dt;
+            mirandoIzquierda = true;
+        }
+        if (IsKeyDown(KEY_RIGHT)){
+            moviendose = true;
+            posicion.x += velocidad * dt;
+        }
+
+}
+
+void Jugador::Dibujar(){
+    if(moviendose == true){
+        DrawTexturePro(caminar[frameActual],source,  dest, origin, 0.0f, WHITE);
+    }else{
+        DrawTexture(reposo, posicion.x, posicion.y, WHITE);
+    }
+
+}
+
+Jugador::Jugador(double x, double y, double velocidad){
+    this->posicion.x = x;
+    this->posicion.y = y;
+    this->velocidad = velocidad;
+
+    frameActual = 0;
+    tiempoAnimacion = 0.0f;
+    mirandoIzquierda = false;
+    moviendose = false;
+    duracionFrame = 0.10f;
+
+    source = {0.0f, 0.0f, 0.0f, 0.0f};
+    dest = {0.0f, 0.0f, 0.0f, 0.0f};
+    origin = {0.0f, 0.0f};
+
+}
+
+void Jugador::LiberarRecursos(){
+    UnloadTexture(caminar[0]);
+    UnloadTexture(caminar[1]);
+    UnloadTexture(caminar[2]);
+    UnloadTexture(caminar[3]);
+    UnloadTexture(caminar[4]);
+    UnloadTexture(caminar[5]);
+    UnloadTexture(caminar[6]);
+    UnloadTexture(caminar[7]);
+    UnloadTexture(reposo);
+}
+Texture2D Jugador::get_caminar(){
+    return caminar[frameActual];
+}
+
+void Jugador::ActualizarAnimacion(float dt){
+    if(moviendose == true){
+        source = {
+            0,
+            0,
+            (float)caminar[frameActual].width,
+            (float)caminar[frameActual].height
+        };
+        dest = {
+            posicion.x,
+            posicion.y,
+            (float)caminar[frameActual].width,
+            (float)caminar[frameActual].height
+        };
+        origin = {0.0f, 0.0f};
+        tiempoAnimacion += dt;
+        if(mirandoIzquierda == true){
+            source.width = -source.width;
+        }
+        if(tiempoAnimacion >= duracionFrame){
+            frameActual = (frameActual + 1) % 8;
+            tiempoAnimacion = 0.0f;
+        }
+    }else{
+        frameActual = 0;
+        tiempoAnimacion = 0.0f;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
 
 //Inicializamos anchura y altura del jugador como constante para que no cambie
 const auto JUGADOR_anchura = 32.0f;
@@ -32,26 +170,33 @@ int main(){
 
     //Creamos un objeto llamado jugador de tipo Jugador e 
     //inicializamos sus valores (posicion y su velocidad)
-    Jugador jugador;
-    jugador.posicion = { ventana_anchura / 2.0f, ventana_altura / 2.0f };
-    jugador.velocidad = 200.0f;
     
+    auto x = ventana_anchura / 2.0f;
+    auto y = ventana_altura / 2.0f;
+    Jugador jugador(x,y , 200.0f);
     
-    Texture2D juga = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_wide.png");
+   // ---- Texture2D juga = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_wide.png");
+
+    jugador.CargarTexturas();
 
     //Mientras que la ventana no se cierre 
     while (!WindowShouldClose()){
         float dt = GetFrameTime();
 
+        jugador.Mover(dt);
+        jugador.ActualizarAnimacion(dt);
 
-        jugador = teclas(jugador, dt);
+
 
         //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
         BeginDrawing();
-        DrawTexture(juga, jugador.posicion.x, jugador.posicion.y, WHITE);
+ 
+       //Limpia fondo a color negro
+        ClearBackground(BLACK);        
 
-        //Limpia fondo a color negro
-        ClearBackground(BLACK);
+        jugador.Dibujar();
+
+ 
 
         //Imprimimos los FPS en la coordenada (10, 10)
         DrawFPS(10, 10);
@@ -62,27 +207,8 @@ int main(){
         //Finalizamos el dibujo
         EndDrawing();
     }
-
-    UnloadTexture(juga);// liberar textura-
-
+    jugador.LiberarRecursos();
     // Cerramos la ventana (por que ya no esta abierta del while)
     CloseWindow();
     return 0;
 }
-
-Jugador teclas(Jugador jugador, float dt){
-        //Si alguna tecla se presiona se mueve de coordenada(posicion)
-        if (IsKeyDown(KEY_UP)) 
-            jugador.posicion.y -= jugador.velocidad * dt;
-        if (IsKeyDown(KEY_DOWN)) 
-            jugador.posicion.y += jugador.velocidad * dt;
-
-
-        if (IsKeyDown(KEY_LEFT)) 
-            jugador.posicion.x -= jugador.velocidad * dt;
-        if (IsKeyDown(KEY_RIGHT)) 
-            jugador.posicion.x += jugador.velocidad * dt;
-
-        return jugador;// retornar de nuevo al jugador con posiciones actualizadas
-}
-
