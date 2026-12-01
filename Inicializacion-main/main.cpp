@@ -2,9 +2,13 @@
 #include <iostream>
 #include <string>
 
-//Inicializamos anchura y altura del jugador como constante para que no cambie
-const auto JUGADOR_anchura = 32.0f;
-const auto JUGADOR_altura = 32.0f;
+// ######################## ESTADO DEL JUEGO EN VENTANAS ##############
+enum EstadoJuego{
+    MENU,
+    JUGANDO,
+    PAUSA
+};
+// ####################################################################
 
 // #################### CLASE DE JUGADOR Y FUNCIONES ####################
 class Jugador{ //Clase jugador
@@ -43,7 +47,7 @@ Jugador::Jugador(double x, double y, double velocidad){ // Constructor
     duracionFrame = 0.10f;
 
     source = {0.0f, 0.0f, 0.0f, 0.0f};
-    dest = {0.0f, 0.0f, 0.0f, 0.0f};
+    dest = {0.0f, 0.0f, 65.0f, 65.0f};
     origin = {0.0f, 0.0f};
 
 }
@@ -84,19 +88,20 @@ void Jugador::Mover(float dt){ // Detecta qué tecla esta presionando y que se e
 }
 
 void Jugador::ActualizarAnimacion(float dt){// animacion de cuando camina a la izquierda o derecha
+    source = {
+        0,
+        0,
+        (float)caminar[frameActual].width,
+        (float)caminar[frameActual].height
+    };
+    dest = {
+        posicion.x,
+        posicion.y,
+        65.0f,
+        65.0f
+    };
+    
     if(moviendose == true){
-        source = {
-            0,
-            0,
-            (float)caminar[frameActual].width,
-            (float)caminar[frameActual].height
-        };
-        dest = {
-            posicion.x,
-            posicion.y,
-            (float)caminar[frameActual].width,
-            (float)caminar[frameActual].height
-        };
         origin = {0.0f, 0.0f};
         tiempoAnimacion += dt;
         if(mirandoIzquierda == true){
@@ -116,7 +121,8 @@ void Jugador::Dibujar(){// dibuja dependiendo de si el jugador se está moviendo
     if(moviendose == true){
         DrawTexturePro(caminar[frameActual],source,  dest, origin, 0.0f, WHITE);
     }else{
-        DrawTexture(reposo, posicion.x, posicion.y, WHITE);
+
+        DrawTexturePro(reposo ,source,  dest, origin, 0.0f, WHITE);
     }
 
 }
@@ -136,16 +142,13 @@ void Jugador::LiberarRecursos(){// es como un delete en punteros pero con las im
 
 // ##################################     MAIN     ################################# 
 int main(){
-    //Dimensiones de la ventana
-    auto ventana_anchura = 1200;
-    auto ventana_altura = 700;
-
-    //Titulo de la ventana
-    std::string titulo = "Iron-Labyrinth";
-
+    std::string titulo = "Iron-Labyrinth";// titulo de la ventana
     //Inicializar la ventana
-    InitWindow(ventana_anchura, ventana_altura, titulo.c_str());
-    
+    InitWindow(1000, 600, titulo.c_str());
+    Texture2D fondo = LoadTexture("assets/Ventanas/Menu.png");
+    auto ventana_anchura = fondo.width;
+    auto ventana_altura = fondo.height;
+    SetWindowSize(ventana_anchura, ventana_altura);//adaptar tamaño de imagen a la ventana
     //Usar 60 FPS 
     SetTargetFPS(60);
     
@@ -175,9 +178,6 @@ int main(){
 
         //Imprimimos los FPS en la coordenada (10, 10)
         DrawFPS(10, 10);
-
-        //Imprime en dónde se inicializa el jugador (coordenadas)
-        DrawText("Empieza en:", 10, 40, 20, YELLOW);
 
         //Finalizamos el dibujo
         EndDrawing();
