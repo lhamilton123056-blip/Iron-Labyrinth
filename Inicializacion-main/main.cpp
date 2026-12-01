@@ -9,11 +9,6 @@ enum EstadoJuego{
     PAUSA, 
     SALIDA
 };
-// ############################## FUNCIONES ##############################
-bool Boton(Rectangle area, const char* texto);
-void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
-//########################################################################
-
 
 
 // ####################################################################
@@ -147,7 +142,11 @@ void Jugador::LiberarRecursos(){// es como un delete en punteros pero con las im
     UnloadTexture(reposo);
 }
 // ####################################################################################################
-
+// ############################## FUNCIONES ##############################
+bool Boton(Rectangle area, const char* texto);
+void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
+Jugador jugando(Jugador jugador, float dt);
+//########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
     EstadoJuego estadoActual = MENU;
@@ -177,19 +176,7 @@ int main(){
                 DibujarMenu(fondo, estadoActual);
                 break;
             case JUGANDO:
-                jugador.Mover(dt);
-                jugador.ActualizarAnimacion(dt);
-                //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
-                BeginDrawing();
-        
-                //Limpia fondo a color negro
-                ClearBackground(BLACK);     
-                // DrawTexture(fondo, 0, 0, WHITE);    // para cargar la imagen   
-
-                jugador.Dibujar(); // dibujamos al jugador
-
-                //Imprimimos los FPS en la coordenada (10, 10)
-                DrawFPS(10, 10);
+                jugador = jugando(jugador, dt);
             break;
             case SALIDA:
                 CloseWindow();
@@ -206,7 +193,22 @@ int main(){
 }
 
 // #################################################################################
+Jugador jugando(Jugador jugador, float dt){
+    jugador.Mover(dt);
+    jugador.ActualizarAnimacion(dt);
+    //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
+    BeginDrawing();
 
+    //Limpia fondo a color negro
+    ClearBackground(BLACK);     
+    // DrawTexture(fondo, 0, 0, WHITE);    // para cargar la imagen   
+
+    jugador.Dibujar(); // dibujamos al jugador
+
+    //Imprimimos los FPS en la coordenada (10, 10)
+    DrawFPS(10, 10);
+    return jugador;
+}
 
 bool Boton(Rectangle area, const char* texto){
     Vector2 mouse = GetMousePosition();// obtiene la posicion del mouse de x y y
