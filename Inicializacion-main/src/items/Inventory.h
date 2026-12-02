@@ -1,0 +1,52 @@
+#pragma once
+#include "Item.h"
+#include <vector>
+#include <ostream>
+
+class Inventory {
+private:
+    std::vector<Item*> items;
+
+public:
+    Inventory() {}
+
+    // Destructor para liberar la memoria de cada item que el inventario tenga
+    ~Inventory() {
+        for (Item* item : items) {
+            delete item;
+        }
+    }
+
+    // Para poder escribir inventario += Llave en vez de inventario.Agregar(Llave)
+    Inventory& operator+=(Item* nuevoItem) {
+        // Agregamos el nuevo item al final de la lista
+        items.push_back(nuevoItem);
+
+        // Regresamos el inventario actual
+        // Esto nos permite hacer inventario += item;
+        Inventory& esteInventario = *this;
+        return esteInventario;
+    }
+
+    // Busca si hay un item en especifico en el inventario
+    bool TieneItem(const std::string& nombre) const {
+        for (Item* item : items) { // for que aprendimos en clase
+            if (item->GetNombre() == nombre) return true;
+        }
+        return false;
+    }
+
+    int CantidadItems() const {
+        return (int)items.size();
+    }
+
+    // Sobrecarga del operador << 
+    // permite hacer std::cout << miInventario para ver todo el contenido de una
+    friend std::ostream& operator<<(std::ostream& os, const Inventory& inv) {
+        os << "Inventario (" << inv.items.size() << " items):\n";
+        for (Item* item : inv.items) {
+            os << "  - " << *item << "\n"; // reutiliza el operador<< que ya hicimos en Item
+        }
+        return os;
+    }
+};
