@@ -1,0 +1,130 @@
+#pragma once
+#include <raylib.h>
+#include <string>
+#include <vector>
+
+// Tamano de cada casilla del mapa en pixeles (los tiles miden 64x64)
+const int TAM_CASILLA = 64;
+
+// Nivel del juego. Se dibuja a partir de un dibujo hecho con texto:
+//   #  pared        .  piso
+//   P  jugador      E  enemigo
+//   O  objeto       S  salida (meta)
+class Nivel {
+    private:
+        std::vector<std::string> dibujo;
+        Texture2D piso;
+        Texture2D pared;
+        Texture2D puerta;
+        Texture2D objeto;
+
+        // Centro de una casilla, util para colocar personajes y objetos
+        Vector2 EsquinaDe(int fila, int col) const {
+            return { (float)(col * TAM_CASILLA), (float)(fila * TAM_CASILLA) };
+        }
+
+        // Busca todas las casillas que tengan cierto caracter del dibujo
+        std::vector<Vector2> Buscar(char caracter) const {
+            std::vector<Vector2> encontrados;
+            for (int f = 0; f < (int)dibujo.size(); f++) {
+                for (int c = 0; c < (int)dibujo[f].size(); c++) {
+                    if (dibujo[f][c] == caracter) encontrados.push_back(EsquinaDe(f, c));
+                }
+            }
+            return encontrados;
+        }
+
+    public:
+        // Nivel 1. Llamar despues de InitWindow, porque carga imagenes.
+        void CargarNivel1() {
+            dibujo = {
+                "###############",
+                "#P....#.....O.#",
+                "#.##.##.##.##.#",
+                "#.....#.#.....#",
+                "###.........###",
+                "#.....#E#.....#",
+                "#.##.##.##.##.#",
+                "#.....#.#....S#",
+                "###############"
+            };
+            piso   = LoadTexture("assets/Mapa/floor_tiles_tan_small.png");
+            pared  = LoadTexture("assets/Mapa/wall_stone.png");
+            puerta = LoadTexture("assets/Mapa/door_metal_gate_lock.png");
+            objeto = LoadTexture("assets/Mapa/timber_square_planks.png");
+        }
+
+        // Tamano total del nivel en pixeles
+        int Ancho() const { return dibujo.empty() ? 0 : (int)dibujo[0].size() * TAM_CASILLA; }
+        int Alto()  const { return (int)dibujo.size() * TAM_CASILLA; }
+
+        // Posiciones iniciales (esquina superior izquierda de la casilla, en pixeles)
+        Vector2 InicioJugador() const {
+            std::vector<Vector2> p = Buscar('P');
+            return p.empty() ? Vector2{TAM_CASILLA, TAM_CASILLA} : p[0];
+        }
+        Vector2 Salida() const {
+            std::vector<Vector2> s = Buscar('S');
+            return s.empty() ? Vector2{0, 0} : s[0];
+        }
+        std::vector<Vector2> Enemigos() const { return Buscar('E'); }
+        std::vector<Vector2> Objetos() const { return Buscar('O'); }
+
+        // true si la casilla es una pared (fuera del mapa tambien cuenta como pared)
+        bool EsPared(int fila, int col) const {
+            if (fila < 0 || fila >= (int)dibujo.size()) return true;
+            if (col < 0 || col >= (int)dibujo[fila].size()) return true;
+            return dibujo[fila][col] == '#';
+        }
+
+        // true si un rectangulo (por ejemplo el del jugador) toca alguna pared.
+        // Sirve para las colisiones.
+        bool ChocaConPared(Rectangle r) const {
+            for (int f = 0; f < (int)dibujo.size(); f++) {
+                for (int c = 0; c < (int)dibujo[f].size(); c++) {
+                    if (dibujo[f][c] != '#') continue;
+                    Rectangle casilla = { (float)(c * TAM_CASILLA), (float)(f * TAM_CASILLA),
+                                          (float)TAM_CASILLA, (float)TAM_CASILLA };
+                    if (CheckCollisionRecs(r, casilla)) return true;
+                }
+            }
+            return false;
+        }
+
+        // Dibuja el nivel completo
+        void Dibujar() const {
+            for (int f = 0; f < (int)dibujo.size(); f++) {
+                for (int c = 0; c < (int)dibujo[f].size(); c++) {
+                    Rectangle destino = { (float)(c * TAM_CASILLA), (float)(f * TAM_CASILLA),
+                                          (float)TAM_CASILLA, (float)TAM_CASILLA };
+                    char ch = dibujo[f][c];
+
+                    if (ch == '#') {
+                        // La pared mide 64x128: usamos solo la mitad de arriba
+                        Rectangle origen = { 0, 0, 64, 64 };
+                        DrawTexturePro(pared, origen, destino, {0, 0}, 0.0f, WHITE);
+                    } else {
+                        Rectangle origen = { 0, 0, (float)piso.width, (float)piso.height };
+                        DrawTexturePro(piso, origen, destino, {0, 0}, 0.0f, WHITE);
+
+                        if (ch == 'S') {
+                            Rectangle o = { 0, 0, (float)puerta.width, (float)puerta.height };
+                            DrawTexturePro(puerta, o, destino, {0, 0}, 0.0f, WHITE);
+                        }
+                        if (ch == 'O') {
+                            Rectangle o = { 0, 0, (float)objeto.width, (float)objeto.height };
+                            Rectangle d = { destino.x + 12, destino.y + 12, 40, 40 };
+                            DrawTexturePro(objeto, o, d, {0, 0}, 0.0f, WHITE);
+                        }
+                    }
+                }
+            }
+        }
+
+        void LiberarRecursos() {
+            UnloadTexture(piso);
+            UnloadTexture(pared);
+            UnloadTexture(puerta);
+            UnloadTexture(objeto);
+        }
+};
