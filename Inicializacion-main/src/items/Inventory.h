@@ -10,6 +10,11 @@ private:
 public:
     Inventory() {}
 
+    // Prohibimos copiar el inventario: guarda punteros y su destructor los borra,
+    // si se copiara, cada item se borraria dos veces y el juego se cerraria con error
+    Inventory(const Inventory&) = delete;
+    Inventory& operator=(const Inventory&) = delete;
+
     // Destructor para liberar la memoria de cada item que el inventario tenga
     ~Inventory() {
         for (Item* item : items) {
