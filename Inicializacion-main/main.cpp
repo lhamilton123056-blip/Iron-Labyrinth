@@ -1,6 +1,7 @@
 #include <raylib.h> // Libreria para desarrollo de videojuegos
 #include <iostream>
 #include <string>
+#include "nivel.h" // Nivel 1: mapa dibujado con las imagenes de assets/Mapa
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
 enum EstadoJuego{
@@ -148,7 +149,7 @@ void Jugador::LiberarRecursos(){// es como un delete en punteros pero con las im
 // ############################## FUNCIONES ##############################
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
-Jugador jugando(Jugador jugador, float dt);
+Jugador jugando(Jugador jugador, float dt, Nivel &nivel);
 //########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
@@ -164,10 +165,13 @@ int main(){
     //Usar 60 FPS 
     SetTargetFPS(60);
     
-    //Inicializamos posiciones y creamos al jugador
-    auto x = ventana_anchura / 2.0f;
-    auto y = ventana_altura / 2.0f;
-    Jugador jugador(x, y, 200.0f);// el tercer argumento es la velocidad
+    // Cargamos el nivel 1 (despues de InitWindow porque carga imagenes)
+    Nivel nivel;
+    nivel.CargarNivel1();
+
+    //Creamos al jugador en la casilla de inicio del nivel (la P del dibujo)
+    Vector2 inicio = nivel.InicioJugador();
+    Jugador jugador(inicio.x, inicio.y, 200.0f);// el tercer argumento es la velocidad
     jugador.CargarTexturas(); // cargamos las texturas del jugador
  
     
@@ -177,9 +181,12 @@ int main(){
         switch(estadoActual){
             case MENU:
                 DibujarMenu(fondo, estadoActual);
+                if(estadoActual == JUGANDO){ // se presiono JUGAR: ajustamos la ventana al nivel
+                    SetWindowSize(nivel.Ancho(), nivel.Alto());
+                }
                 break;
             case JUGANDO:
-                jugador = jugando(jugador, dt);
+                jugador = jugando(jugador, dt, nivel);
             break;
             case SALIDA:
                 CloseWindow();
@@ -190,13 +197,14 @@ int main(){
 
     }
     UnloadTexture(fondo);
+    nivel.LiberarRecursos();// liberamos las texturas del nivel
     jugador.LiberarRecursos();// liberamos las texturas del jugador
    // CloseWindow();// Cerramos la ventana (por que ya no esta abierta del while)
     return 0;
 }
 
 // #################################################################################
-Jugador jugando(Jugador jugador, float dt){
+Jugador jugando(Jugador jugador, float dt, Nivel &nivel){
     jugador.Mover(dt);
     jugador.ActualizarAnimacion(dt);
     //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
@@ -204,7 +212,7 @@ Jugador jugando(Jugador jugador, float dt){
 
     //Limpia fondo a color negro
     ClearBackground(BLACK);     
-    // DrawTexture(fondo, 0, 0, WHITE);    // para cargar la imagen   
+    nivel.Dibujar(); // dibujamos el mapa (antes que al jugador, para que quede encima)
 
     jugador.Dibujar(); // dibujamos al jugador
 
