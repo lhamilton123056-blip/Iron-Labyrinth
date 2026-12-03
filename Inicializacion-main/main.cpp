@@ -27,7 +27,7 @@ class Jugador{ //Clase jugador
         float tiempoAnimacion;
         float duracionFrame;
         bool mirandoIzquierda;
-
+        float factorCorrer;
         bool moviendose;
     public:
         Jugador(double, double, double);
@@ -48,6 +48,7 @@ Jugador::Jugador(double x, double y, double velocidad){ // Constructor
     mirandoIzquierda = false;
     moviendose = false;
     duracionFrame = 0.10f;
+    factorCorrer = 5.0f;
 
     source = {0.0f, 0.0f, 0.0f, 0.0f};
     dest = {0.0f, 0.0f, 65.0f, 65.0f};
@@ -69,23 +70,25 @@ void Jugador::CargarTexturas(){// practicamente carga las imagenes
 void Jugador::Mover(float dt){ // Detecta qué tecla esta presionando y que se está moviendo
         moviendose = false;
         mirandoIzquierda = false;
+        float rapidez = velocidad;
+        if (IsKeyDown(KEY_Q)) rapidez = velocidad * factorCorrer;
         //Si alguna tecla se presiona se mueve de coordenada(posicion)
         if (IsKeyDown(KEY_UP)){
             moviendose = true;
-            posicion.y -= velocidad * dt;
+            posicion.y -= rapidez * dt;
         }
         if (IsKeyDown(KEY_DOWN)){
-            posicion.y += velocidad * dt;
+            posicion.y += rapidez * dt;
             moviendose = true;
         }
         if (IsKeyDown(KEY_LEFT)){
             moviendose = true;
-            posicion.x -= velocidad * dt;
+            posicion.x -= rapidez * dt;
             mirandoIzquierda = true;
         }
         if (IsKeyDown(KEY_RIGHT)){
             moviendose = true;
-            posicion.x += velocidad * dt;
+            posicion.x += rapidez * dt;
         }
 
 }
