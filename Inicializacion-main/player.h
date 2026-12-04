@@ -1,40 +1,31 @@
 #pragma once
 #include <raylib.h>
+#include "personaje.h"
 
-class Jugador {
+// Jugador: hereda de Personaje (posicion, velocidad, caminar, reposo, animacion de caminar)
+// y agrega lo propio del jugador: teclado, correr, atacar y recoger.
+class Jugador : public Personaje {
 private:
-    Vector2 posicion;
-    Vector2 origin;
-    float velocidad;
-    Texture2D caminar[8];
     Texture2D ataque[3];
-    Texture2D reposo;
-    Rectangle source;
-    Rectangle dest;
-    int frameActual;
-    float tiempoAnimacion;
-    float duracionFrame;
-    bool mirandoIzquierda;        // true solo mientras camina hacia la izquierda
     bool ultimaMiradaIzquierda;   // recuerda hacia donde miro por ultima vez
-    bool moviendose;
 
     float velocidadExtra;         // hace al monito  mas rapido con Q
 
     bool atacando;
     float tiempoAtaque;           // cuanto lleva dando el golpe
     float duracionAtaque;         // cuanto dura el golpe completo
-    int frameAtaque;             
+    int frameAtaque;
 
     bool quiereRecoger;           // true solo encuando el monito quiera recoger algo con R
     float alcanceInteraccion;     // que tan lejos alcanza a tomar las cosas el monito
 
 public:
     Jugador(double, double, double);
-    void CargarTexturas();
-    void Mover(float);
-    void ActualizarAnimacion(float);
-    void Dibujar();
-    void LiberarRecursos();
+    void CargarTexturas() override;
+    void Mover(float) override;
+    void ActualizarAnimacion(float) override;
+    void Dibujar() override;
+    void LiberarRecursos() override;
 
     bool EstaAtacando() const;
     Rectangle ObtenerZonaAtaque() const;
@@ -42,19 +33,11 @@ public:
     Rectangle ObtenerZonaInteraccion() const;
 };
 
-inline Jugador::Jugador(double x, double y, double velocidad) {
-    this->posicion.x = x;
-    this->posicion.y = y;
-    this->velocidad = velocidad;
-
-    frameActual = 0;
-    tiempoAnimacion = 0.0f;
-    mirandoIzquierda = false;
+inline Jugador::Jugador(double x, double y, double velocidad)
+    : Personaje((float)x, (float)y, (float)velocidad, 65.0f) {
     ultimaMiradaIzquierda = false;
-    moviendose = false;
-    duracionFrame = 0.10f;
 
-    velocidadExtra = 2.3f;    
+    velocidadExtra = 2.3f;
 
     atacando = false;
     tiempoAtaque = 0.0f;
@@ -63,22 +46,10 @@ inline Jugador::Jugador(double x, double y, double velocidad) {
 
     quiereRecoger = false;
     alcanceInteraccion = 20.0f;
-
-    source = {0.0f, 0.0f, 0.0f, 0.0f};
-    dest = {0.0f, 0.0f, 65.0f, 65.0f};
-    origin = {0.0f, 0.0f};
 }
 
 inline void Jugador::CargarTexturas() {
-    reposo = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_behindBack.png");
-    caminar[0] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk0.png");
-    caminar[1] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk1.png");
-    caminar[2] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk2.png");
-    caminar[3] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk3.png");
-    caminar[4] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk4.png");
-    caminar[5] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk5.png");
-    caminar[6] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk6.png");
-    caminar[7] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk7.png");
+    CargarCaminar("assets/Jugadores/Protagonista1/character_malePerson_");   // reposo + caminar
 
     ataque[0] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_attack0.png");
     ataque[1] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_attack1.png");
@@ -88,7 +59,7 @@ inline void Jugador::CargarTexturas() {
 inline void Jugador::Mover(float dt) {
     moviendose = false;
     mirandoIzquierda = false;
-    quiereRecoger = IsKeyPressed(KEY_R); 
+    quiereRecoger = IsKeyPressed(KEY_R);
 
     if (IsKeyDown(KEY_W) && atacando == false) {
         atacando = true;
@@ -99,17 +70,10 @@ inline void Jugador::Mover(float dt) {
         tiempoAtaque += dt;
         if (tiempoAtaque >= duracionAtaque) {
             if (IsKeyDown(KEY_W)) {
-                tiempoAtaque = 0.0f; 
+                tiempoAtaque = 0.0f;
             } else {
                 atacando = false;
             }
-        }
-        return;
-    }
-    if (atacando == true) {
-        tiempoAtaque += dt;
-        if (tiempoAtaque >= duracionAtaque) {
-            atacando = false;
         }
         return;
     }
@@ -141,14 +105,8 @@ inline void Jugador::Mover(float dt) {
 }
 
 inline void Jugador::ActualizarAnimacion(float dt) {
-    dest = {
-        posicion.x,
-        posicion.y,
-        65.0f,
-        65.0f
-    };
-
     if (atacando == true) {
+        dest = { posicion.x, posicion.y, tamano, tamano };
         frameAtaque = (int)(tiempoAtaque / (duracionAtaque / 3.0f));
         if (frameAtaque > 2) {
             frameAtaque = 2;
@@ -165,53 +123,23 @@ inline void Jugador::ActualizarAnimacion(float dt) {
         origin = {0.0f, 0.0f};
         return;
     }
-
-    source = {
-        0,
-        0,
-        (float)caminar[frameActual].width,
-        (float)caminar[frameActual].height
-    };
-
-    if (moviendose == true) {
-        origin = {0.0f, 0.0f};
-        tiempoAnimacion += dt;
-        if (mirandoIzquierda == true) {
-            source.width = -source.width;
-        }
-        if (tiempoAnimacion >= duracionFrame) {
-            frameActual = (frameActual + 1) % 8;
-            tiempoAnimacion = 0.0f;
-        }
-    } else {
-        frameActual = 0;
-        tiempoAnimacion = 0.0f;
-    }
+    // Si no ataca, la animacion de caminar es la de la clase base
+    Personaje::ActualizarAnimacion(dt);
 }
 
 inline void Jugador::Dibujar() {
     if (atacando == true) {
         DrawTexturePro(ataque[frameAtaque], source, dest, origin, 0.0f, WHITE);
-    } else if (moviendose == true) {
-        DrawTexturePro(caminar[frameActual], source, dest, origin, 0.0f, WHITE);
     } else {
-        DrawTexturePro(reposo, source, dest, origin, 0.0f, WHITE);
+        Personaje::Dibujar();
     }
 }
 
 inline void Jugador::LiberarRecursos() {
-    UnloadTexture(caminar[0]);
-    UnloadTexture(caminar[1]);
-    UnloadTexture(caminar[2]);
-    UnloadTexture(caminar[3]);
-    UnloadTexture(caminar[4]);
-    UnloadTexture(caminar[5]);
-    UnloadTexture(caminar[6]);
-    UnloadTexture(caminar[7]);
     UnloadTexture(ataque[0]);
     UnloadTexture(ataque[1]);
     UnloadTexture(ataque[2]);
-    UnloadTexture(reposo);
+    Personaje::LiberarRecursos();   // caminar y reposo
 }
 
 inline bool Jugador::EstaAtacando() const {
@@ -220,11 +148,11 @@ inline bool Jugador::EstaAtacando() const {
 
 inline Rectangle Jugador::ObtenerZonaAtaque() const {
     float anchoGolpe = 40.0f;
-    float x = posicion.x + 65.0f;
+    float x = posicion.x + tamano;
     if (ultimaMiradaIzquierda == true) {
         x = posicion.x - anchoGolpe;
     }
-    return { x, posicion.y, anchoGolpe, 65.0f };
+    return { x, posicion.y, anchoGolpe, tamano };
 }
 
 inline bool Jugador::QuiereRecoger() const {
@@ -235,7 +163,7 @@ inline Rectangle Jugador::ObtenerZonaInteraccion() const {
     return {
         posicion.x - alcanceInteraccion,
         posicion.y - alcanceInteraccion,
-        65.0f + 2.0f * alcanceInteraccion,
-        65.0f + 2.0f * alcanceInteraccion
+        tamano + 2.0f * alcanceInteraccion,
+        tamano + 2.0f * alcanceInteraccion
     };
 }
