@@ -1,37 +1,33 @@
 #pragma once
-#include <raylib.h>
 #include <vector>
+#include "personaje.h"
 #include "bfs.h"
 
 // Tamano con el que se dibuja el enemigo (cabe en un pasillo de 64 px)
 const float TAM_ENEMIGO = 56.0f;
 
-// Enemigo zombie. Camina siguiendo la ruta (lista de casillas) que le da el BFS.
-class Enemigo{
+// Enemigo zombie. Hereda de Personaje y redefine Mover: en vez de leer el teclado,
+// camina siguiendo la ruta (lista de casillas) que le da el BFS.
+class Enemigo : public Personaje {
     private:
-        Vector2 posicion;            // esquina superior izquierda del sprite, en pixeles
-        float velocidad;
         std::vector<Casilla> ruta;   // camino calculado por el BFS
         size_t indiceRuta;           // a cual casilla de la ruta va caminando
+        Casilla ultimoObjetivo;      // casilla del jugador cuando se calculo la ruta
+        bool tieneObjetivo;
 
-        Texture2D caminar[8];
-        Texture2D reposo;
-        Rectangle source;
-        Rectangle dest;
-        int frameActual;
-        float tiempoAnimacion;
-        float duracionFrame;
-        bool mirandoIzquierda;
-        bool moviendose;
     public:
+        // x, y = esquina superior izquierda de la CASILLA donde aparece (el constructor lo centra)
         Enemigo(float x, float y, float velocidad);
-        void CargarTexturas();
+
+        void CargarTexturas() override;      // imagenes del zombie
+        void Mover(float dt) override;       // sigue la ruta, un eje a la vez
+
         void AsignarRuta(const std::vector<Casilla>& nuevaRuta);
         bool TieneRuta() const;
-        Vector2 GetPosicion() const;
-        Casilla GetCasilla() const;   // casilla del mapa donde esta (segun el centro del sprite)
-        void Mover(float dt);         // avanza hacia la siguiente casilla de la ruta
-        void ActualizarAnimacion(float dt);
-        void Dibujar();
-        void LiberarRecursos();
+        Casilla GetCasilla() const;          // casilla donde esta (segun el centro del sprite)
+        bool EstaAlineado() const;           // true si esta justo en el centro de una casilla
+
+        // Pide al BFS una ruta hacia 'objetivo'. Solo recalcula cuando esta alineado
+        // en una casilla y el objetivo cambio (o no tiene ruta), para no dar vueltas raras.
+        void Perseguir(const Mapa& mapa, Casilla objetivo);
 };
