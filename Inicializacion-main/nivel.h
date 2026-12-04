@@ -77,6 +77,20 @@ class Nivel {
             return dibujo[fila][col] == '#';
         }
 
+        // El nivel como matriz de enteros (0 = piso, 1 = pared): es el formato que usa
+        // BuscarRutaBFS (el tipo Mapa de bfs.h).
+        std::vector<std::vector<int>> ComoMatriz() const {
+            std::vector<std::vector<int>> matriz;
+            for (int f = 0; f < (int)dibujo.size(); f++) {
+                std::vector<int> fila;
+                for (int c = 0; c < (int)dibujo[f].size(); c++) {
+                    fila.push_back(dibujo[f][c] == '#' ? 1 : 0);
+                }
+                matriz.push_back(fila);
+            }
+            return matriz;
+        }
+
         // true si un rectangulo (por ejemplo el del jugador) toca alguna pared.
         // Sirve para las colisiones.
         bool ChocaConPared(Rectangle r) const {
