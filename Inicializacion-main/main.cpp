@@ -1,8 +1,11 @@
 #include <raylib.h> // Libreria para desarrollo de videojuegos
 #include <iostream>
 #include <string>
+#include <vector>
 #include "nivel.h" // Nivel 1: mapa dibujado con las imagenes de assets/Mapa
 #include "player.h"
+#include "enemigo.h"      // Enemigo (hereda de Personaje) y BFS
+#include "conversion.h"   // de pixeles a casillas del mapa
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
 enum EstadoJuego{
@@ -16,7 +19,7 @@ enum EstadoJuego{
 // ####################################################################
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
-Jugador jugando(Jugador jugador, float dt, Nivel &nivel);
+void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa, float dt, Nivel &nivel);
 //########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
@@ -40,6 +43,18 @@ int main(){
     Vector2 inicio = nivel.InicioJugador();
     Jugador jugador(inicio.x, inicio.y, 200.0f);// el tercer argumento es la velocidad
     jugador.CargarTexturas(); // cargamos las texturas del jugador
+
+    // El nivel como matriz de 0 y 1, para que el BFS calcule rutas
+    Mapa mapa = nivel.ComoMatriz();
+
+    // Creamos un zombie en cada casilla marcada con E en el dibujo del nivel
+    std::vector<Enemigo> enemigos;
+    for(Vector2 aparicion : nivel.Enemigos()){
+        enemigos.push_back(Enemigo(aparicion.x, aparicion.y, 90.0f));// el tercer argumento es la velocidad
+    }
+    for(Enemigo &e : enemigos){
+        e.CargarTexturas();
+    }
  
     
     while (!WindowShouldClose()){//Mientras que la ventana no se cierre 
@@ -53,7 +68,7 @@ int main(){
                 }
                 break;
             case JUGANDO:
-                jugador = jugando(jugador, dt, nivel);
+                jugando(jugador, enemigos, mapa, dt, nivel);
             break;
             case SALIDA:
                 CloseWindow();
@@ -66,14 +81,26 @@ int main(){
     UnloadTexture(fondo);
     nivel.LiberarRecursos();// liberamos las texturas del nivel
     jugador.LiberarRecursos();// liberamos las texturas del jugador
+    for(Enemigo &e : enemigos){
+        e.LiberarRecursos();// liberamos las texturas de los enemigos
+    }
    // CloseWindow();// Cerramos la ventana (por que ya no esta abierta del while)
     return 0;
 }
 
 // #################################################################################
-Jugador jugando(Jugador jugador, float dt, Nivel &nivel){
+void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa, float dt, Nivel &nivel){
     jugador.Mover(dt);
     jugador.ActualizarAnimacion(dt);
+
+    // Los enemigos persiguen al jugador: casilla del jugador -> ruta del BFS -> caminar
+    Vector2 centro = jugador.ObtenerCentro();
+    Casilla casillaJugador = PixelACasilla(centro.x, centro.y);
+    for(Enemigo &e : enemigos){
+        e.Perseguir(mapa, casillaJugador);
+        e.Mover(dt);
+        e.ActualizarAnimacion(dt);
+    }
     //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
     BeginDrawing();
 
@@ -81,13 +108,15 @@ Jugador jugando(Jugador jugador, float dt, Nivel &nivel){
     ClearBackground(BLACK);     
     nivel.Dibujar(); // dibujamos el mapa (antes que al jugador, para que quede encima)
 
+    for(Enemigo &e : enemigos){
+        e.Dibujar(); // dibujamos a los enemigos
+    }
     jugador.Dibujar(); // dibujamos al jugador
     DrawText(jugador.EstaAtacando() ? "ATACANDO" : "quieto", 10, 70, 20, YELLOW);
     if (jugador.EstaAtacando()) DrawRectangleLinesEx(jugador.ObtenerZonaAtaque(), 2, RED);
 
     //Imprimimos los FPS en la coordenada (10, 10)
     DrawFPS(10, 10);
-    return jugador;
 }
 
 bool Boton(Rectangle area, const char* texto){
