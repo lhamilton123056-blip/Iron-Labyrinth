@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include "nivel.h" // Nivel 1: mapa dibujado con las imagenes de assets/Mapa
+#include "player.h"
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
 enum EstadoJuego{
@@ -13,140 +14,6 @@ enum EstadoJuego{
 
 
 // ####################################################################
-
-// #################### CLASE DE JUGADOR Y FUNCIONES ####################
-class Jugador{ //Clase jugador
-    private:
-        Vector2 posicion;
-        Vector2 origin;
-        float velocidad;
-        Texture2D caminar[8];
-        Texture2D reposo;
-        Rectangle source;
-        Rectangle dest;
-        int frameActual;
-        float tiempoAnimacion;
-        float duracionFrame;
-        bool mirandoIzquierda;
-        float factorCorrer;
-        bool moviendose;
-    public:
-        Jugador(double, double, double);
-        void CargarTexturas();
-        void Mover( float);
-        void ActualizarAnimacion(float);
-        void Dibujar();
-        void LiberarRecursos();
-};
-
-Jugador::Jugador(double x, double y, double velocidad){ // Constructor
-    this->posicion.x = x;
-    this->posicion.y = y;
-    this->velocidad = velocidad;
-
-    frameActual = 0;
-    tiempoAnimacion = 0.0f;
-    mirandoIzquierda = false;
-    moviendose = false;
-    duracionFrame = 0.10f;
-    factorCorrer = 5.0f;
-
-    source = {0.0f, 0.0f, 0.0f, 0.0f};
-    dest = {0.0f, 0.0f, 65.0f, 65.0f};
-    origin = {0.0f, 0.0f};
-
-}
-
-void Jugador::CargarTexturas(){// practicamente carga las imagenes
-        reposo = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_behindBack.png");
-        caminar[0] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk0.png");
-        caminar[1] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk1.png");
-        caminar[2] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk2.png");
-        caminar[3] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk3.png");
-        caminar[4] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk4.png");
-        caminar[5] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk5.png");
-        caminar[6] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk6.png");
-        caminar[7] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_walk7.png");
-}
-void Jugador::Mover(float dt){ // Detecta qué tecla esta presionando y que se está moviendo
-        moviendose = false;
-        mirandoIzquierda = false;
-        float rapidez = velocidad;
-        if (IsKeyDown(KEY_Q)) rapidez = velocidad * factorCorrer;
-        //Si alguna tecla se presiona se mueve de coordenada(posicion)
-        if (IsKeyDown(KEY_UP)){
-            moviendose = true;
-            posicion.y -= rapidez * dt;
-        }
-        if (IsKeyDown(KEY_DOWN)){
-            posicion.y += rapidez * dt;
-            moviendose = true;
-        }
-        if (IsKeyDown(KEY_LEFT)){
-            moviendose = true;
-            posicion.x -= rapidez * dt;
-            mirandoIzquierda = true;
-        }
-        if (IsKeyDown(KEY_RIGHT)){
-            moviendose = true;
-            posicion.x += rapidez * dt;
-        }
-
-}
-
-void Jugador::ActualizarAnimacion(float dt){// animacion de cuando camina a la izquierda o derecha
-    source = {
-        0,
-        0,
-        (float)caminar[frameActual].width,
-        (float)caminar[frameActual].height
-    };
-    dest = {
-        posicion.x,
-        posicion.y,
-        65.0f,
-        65.0f
-    };
-    
-    if(moviendose == true){
-        origin = {0.0f, 0.0f};
-        tiempoAnimacion += dt;
-        if(mirandoIzquierda == true){
-            source.width = -source.width;
-        }
-        if(tiempoAnimacion >= duracionFrame){
-            frameActual = (frameActual + 1) % 8;
-            tiempoAnimacion = 0.0f;
-        }
-    }else{
-        frameActual = 0;
-        tiempoAnimacion = 0.0f;
-    }
-}
-
-void Jugador::Dibujar(){// dibuja dependiendo de si el jugador se está moviendo o no
-    if(moviendose == true){
-        DrawTexturePro(caminar[frameActual],source,  dest, origin, 0.0f, WHITE);
-    }else{
-
-        DrawTexturePro(reposo ,source,  dest, origin, 0.0f, WHITE);
-    }
-
-}
-
-void Jugador::LiberarRecursos(){// es como un delete en punteros pero con las imagenes(texturas)
-    UnloadTexture(caminar[0]);
-    UnloadTexture(caminar[1]);
-    UnloadTexture(caminar[2]);
-    UnloadTexture(caminar[3]);
-    UnloadTexture(caminar[4]);
-    UnloadTexture(caminar[5]);
-    UnloadTexture(caminar[6]);
-    UnloadTexture(caminar[7]);
-    UnloadTexture(reposo);
-}
-// ####################################################################################################
-// ############################## FUNCIONES ##############################
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
 Jugador jugando(Jugador jugador, float dt, Nivel &nivel);
@@ -215,6 +82,8 @@ Jugador jugando(Jugador jugador, float dt, Nivel &nivel){
     nivel.Dibujar(); // dibujamos el mapa (antes que al jugador, para que quede encima)
 
     jugador.Dibujar(); // dibujamos al jugador
+    DrawText(jugador.EstaAtacando() ? "ATACANDO" : "quieto", 10, 70, 20, YELLOW);
+    if (jugador.EstaAtacando()) DrawRectangleLinesEx(jugador.ObtenerZonaAtaque(), 2, RED);
 
     //Imprimimos los FPS en la coordenada (10, 10)
     DrawFPS(10, 10);
