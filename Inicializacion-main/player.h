@@ -54,11 +54,11 @@ inline Jugador::Jugador(double x, double y, double velocidad) {
     moviendose = false;
     duracionFrame = 0.10f;
 
-    velocidadExtra = 1.3f;    
+    velocidadExtra = 2.3f;    
 
     atacando = false;
     tiempoAtaque = 0.0f;
-    duracionAtaque = 0.30f;       // el golpe dura 0.3 segundos
+    duracionAtaque = 0.30f;      // el golpe dura 0.3 segundos
     frameAtaque = 0;
 
     quiereRecoger = false;
@@ -90,12 +90,22 @@ inline void Jugador::Mover(float dt) {
     mirandoIzquierda = false;
     quiereRecoger = IsKeyPressed(KEY_R); 
 
-    if (IsKeyPressed(KEY_W) && atacando == false) {
+    if (IsKeyDown(KEY_W) && atacando == false) {
         atacando = true;
         tiempoAtaque = 0.0f;
     }
-
     // Mientras golpea, el cronometro avanza y el monito se queda quieto
+    if (atacando == true) {
+        tiempoAtaque += dt;
+        if (tiempoAtaque >= duracionAtaque) {
+            if (IsKeyDown(KEY_W)) {
+                tiempoAtaque = 0.0f; 
+            } else {
+                atacando = false;
+            }
+        }
+        return;
+    }
     if (atacando == true) {
         tiempoAtaque += dt;
         if (tiempoAtaque >= duracionAtaque) {
