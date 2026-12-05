@@ -1,6 +1,7 @@
 #pragma once
 #include <raylib.h>
 #include "personaje.h"
+#include "nivel.h"
 
 // Jugador: hereda de Personaje (posicion, velocidad, caminar, reposo, animacion de caminar)
 // y agrega lo propio del jugador: teclado, correr, atacar y recoger.
@@ -18,6 +19,8 @@ private:
 
     bool quiereRecoger;           // true solo encuando el monito quiera recoger algo con R
     float alcanceInteraccion;     // que tan lejos alcanza a tomar las cosas el monito
+    float xAntes;  
+    float yAntes;
 
 public:
     Jugador(double, double, double);
@@ -31,6 +34,8 @@ public:
     Rectangle ObtenerZonaAtaque() const;
     bool QuiereRecoger() const;
     Rectangle ObtenerZonaInteraccion() const;
+    void Chocar(const Nivel& nivel);
+    Rectangle CajaDeChoque() const;
 };
 
 inline Jugador::Jugador(double x, double y, double velocidad)
@@ -46,7 +51,10 @@ inline Jugador::Jugador(double x, double y, double velocidad)
 
     quiereRecoger = false;
     alcanceInteraccion = 20.0f;
+    xAntes = (float)x;
+    yAntes = (float)y;
 }
+
 
 inline void Jugador::CargarTexturas() {
     CargarCaminar("assets/Jugadores/Protagonista1/character_malePerson_");   // reposo + caminar
@@ -57,6 +65,8 @@ inline void Jugador::CargarTexturas() {
 }
 
 inline void Jugador::Mover(float dt) {
+    xAntes = posicion.x; 
+    yAntes = posicion.y;
     ActualizarInmunidad(dt);
     if (!vivo) {                 // si murio, ya no responde al teclado
         moviendose = false;
@@ -64,7 +74,7 @@ inline void Jugador::Mover(float dt) {
     }
     moviendose = false;
     mirandoIzquierda = false;
-    quiereRecoger = IsKeyPressed(KEY_R);
+    quiereRecoger = IsKeyPressed(KEY_E);
 
     if (IsKeyDown(KEY_W) && atacando == false) {
         atacando = true;
@@ -108,6 +118,13 @@ inline void Jugador::Mover(float dt) {
         ultimaMiradaIzquierda = false;
     }
 }
+  
+inline void Jugador::Chocar(const Nivel& nivel) {
+    if (nivel.ChocaConPared(CajaDeChoque())) {  
+        posicion.x = xAntes;                    
+        posicion.y = yAntes;
+    }
+}
 
 inline void Jugador::ActualizarAnimacion(float dt) {
     if (atacando == true) {
@@ -149,6 +166,10 @@ inline void Jugador::LiberarRecursos() {
 
 inline bool Jugador::EstaAtacando() const {
     return atacando;
+}
+
+inline Rectangle Jugador::CajaDeChoque() const {
+    return { posicion.x + 17.0f, posicion.y + 35.0f, 31.0f, 28.0f };
 }
 
 inline Rectangle Jugador::ObtenerZonaAtaque() const {

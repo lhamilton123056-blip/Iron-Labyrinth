@@ -56,7 +56,6 @@ int main(){
         e.CargarTexturas();
     }
  
-    
     while (!WindowShouldClose()){//Mientras que la ventana no se cierre 
         float dt = GetFrameTime();// obtiene el tiempo de cada frame, 
             //util para las animaciones, normalmente se calcula en segundos
@@ -91,6 +90,7 @@ int main(){
 // #################################################################################
 void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa, float dt, Nivel &nivel){
     jugador.Mover(dt);
+    jugador.Chocar(nivel);
     jugador.ActualizarAnimacion(dt);
 
     // Los enemigos persiguen al jugador: casilla del jugador -> ruta del BFS -> caminar
