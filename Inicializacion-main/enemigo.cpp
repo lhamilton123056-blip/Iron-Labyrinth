@@ -6,11 +6,16 @@
 static const float MARGEN_ENEMIGO = (TAM_CASILLA - TAM_ENEMIGO) / 2.0f;
 
 // x, y = esquina superior izquierda de la CASILLA donde aparece el enemigo
-Enemigo::Enemigo(float x, float y, float velocidad)
+Enemigo::Enemigo(float x, float y, float velocidad, int vida)
     : Personaje(x + MARGEN_ENEMIGO, y + MARGEN_ENEMIGO, velocidad, TAM_ENEMIGO) {
     indiceRuta = 0;
     ultimoObjetivo = {-1, -1};
     tieneObjetivo = false;
+
+    this->vida = vida;
+    vidaMaxima = vida;
+    vivo = true;
+    tiempoInmune = 0.0f;
 }
 
 void Enemigo::CargarTexturas() {
@@ -42,11 +47,15 @@ bool Enemigo::EstaAlineado() const {
 }
 
 void Enemigo::Perseguir(const Mapa& mapa, Casilla objetivo) {
+    if (!vivo) return;
     if (!EstaAlineado()) return;   // no cambiamos de ruta a medio camino entre casillas
 
     bool cambio = !tieneObjetivo || objetivo.fila != ultimoObjetivo.fila || objetivo.col != ultimoObjetivo.col;
-    if (cambio || !TieneRuta()) {
-        AsignarRuta(BuscarRutaBFS(mapa, GetCasilla(), objetivo));
+    if (cambio) {
+        std::vector<Casilla> camino = BuscarRutaBFS(mapa, GetCasilla(), objetivo);
+        // Quitamos la ultima casilla (la del jugador): el zombie se queda a su lado, no encima
+        if (!camino.empty()) camino.pop_back();
+        AsignarRuta(camino);
         ultimoObjetivo = objetivo;
         tieneObjetivo = true;
     }
@@ -55,8 +64,9 @@ void Enemigo::Perseguir(const Mapa& mapa, Casilla objetivo) {
 // Avanza hacia la siguiente casilla de la ruta, un eje a la vez (nunca en diagonal),
 // asi no se mete en las paredes de las esquinas.
 void Enemigo::Mover(float dt) {
+    if (tiempoInmune > 0.0f) tiempoInmune -= dt;   // la inmunidad tras un golpe se va acabando
     moviendose = false;
-    if (!TieneRuta()) return;
+    if (!vivo || !TieneRuta()) return;
 
     // Punto de destino: la casilla actual de la ruta, con el sprite centrado en ella
     float objetivoX, objetivoY;
@@ -87,4 +97,43 @@ void Enemigo::Mover(float dt) {
             moviendose = false;
         }
     }
+}
+
+// Resta vida. Despues de un golpe es inmune medio segundo, asi un solo ataque
+// (que dura varios cuadros) no lo mata de golpe.
+void Enemigo::RecibirDano(int cantidad) {
+    if (!vivo || tiempoInmune > 0.0f) return;
+    vida -= cantidad;
+    tiempoInmune = 0.5f;
+    if (vida <= 0) {
+        vida = 0;
+        vivo = false;       // muerto: ya no se mueve ni se dibuja
+        ruta.clear();
+        moviendose = false;
+    }
+}
+
+bool Enemigo::EstaVivo() const {
+    return vivo;
+}
+
+int Enemigo::ObtenerVida() const {
+    return vida;
+}
+
+void Enemigo::Dibujar() {
+    if (!vivo) return;
+
+    // Se pone rojo mientras es inmune (acaba de recibir un golpe)
+    Color tinte = (tiempoInmune > 0.0f) ? RED : WHITE;
+    if (moviendose == true) {
+        DrawTexturePro(caminar[frameActual], source, dest, origin, 0.0f, tinte);
+    } else {
+        DrawTexturePro(reposo, source, dest, origin, 0.0f, tinte);
+    }
+
+    // Barra de vida encima del zombie
+    float relleno = tamano * ((float)vida / (float)vidaMaxima);
+    DrawRectangle((int)posicion.x, (int)posicion.y - 7, (int)tamano, 5, DARKGRAY);
+    DrawRectangle((int)posicion.x, (int)posicion.y - 7, (int)relleno, 5, RED);
 }

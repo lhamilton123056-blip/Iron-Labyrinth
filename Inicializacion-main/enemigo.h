@@ -15,19 +15,30 @@ class Enemigo : public Personaje {
         Casilla ultimoObjetivo;      // casilla del jugador cuando se calculo la ruta
         bool tieneObjetivo;
 
+        int vida;                    // vida actual
+        int vidaMaxima;
+        bool vivo;
+        float tiempoInmune;          // despues de un golpe no recibe otro durante un rato
+
     public:
         // x, y = esquina superior izquierda de la CASILLA donde aparece (el constructor lo centra)
-        Enemigo(float x, float y, float velocidad);
+        Enemigo(float x, float y, float velocidad, int vida = 3);
 
         void CargarTexturas() override;      // imagenes del zombie
         void Mover(float dt) override;       // sigue la ruta, un eje a la vez
+        void Dibujar() override;             // sprite (rojo si acaba de recibir un golpe) y barra de vida
+
+        void RecibirDano(int cantidad);      // resta vida; si llega a 0, muere
+        bool EstaVivo() const;
+        int ObtenerVida() const;
 
         void AsignarRuta(const std::vector<Casilla>& nuevaRuta);
         bool TieneRuta() const;
         Casilla GetCasilla() const;          // casilla donde esta (segun el centro del sprite)
         bool EstaAlineado() const;           // true si esta justo en el centro de una casilla
 
-        // Pide al BFS una ruta hacia 'objetivo'. Solo recalcula cuando esta alineado
-        // en una casilla y el objetivo cambio (o no tiene ruta), para no dar vueltas raras.
+        // Pide al BFS una ruta hacia 'objetivo' y se detiene en la casilla de AL LADO (no encima).
+        // Solo recalcula cuando esta alineado en una casilla y el objetivo cambio,
+        // para no dar vueltas raras.
         void Perseguir(const Mapa& mapa, Casilla objetivo);
 };
