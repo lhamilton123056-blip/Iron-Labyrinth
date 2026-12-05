@@ -11,6 +11,10 @@ Enemigo::Enemigo(float x, float y, float velocidad, int vida)
     indiceRuta = 0;
     ultimoObjetivo = {-1, -1};
     tieneObjetivo = false;
+
+    danoAtaque = 1;
+    esperaAtaque = 1.0f;         // un golpe por segundo
+    tiempoParaAtacar = 0.6f;     // el primer golpe tarda un poco, para que el jugador reaccione
 }
 
 void Enemigo::CargarTexturas() {
@@ -106,8 +110,24 @@ void Enemigo::Dibujar() {
     if (!vivo) return;
     Personaje::Dibujar();   // sprite (rojo si acaba de recibir un golpe)
 
-    // Barra de vida encima del zombie
-    float relleno = tamano * ((float)vida / (float)vidaMaxima);
-    DrawRectangle((int)posicion.x, (int)posicion.y - 7, (int)tamano, 5, DARKGRAY);
-    DrawRectangle((int)posicion.x, (int)posicion.y - 7, (int)relleno, 5, RED);
+    // Barra de vida encima del zombie: las mismas barritas que el jugador, ajustadas a su ancho
+    float separacion = 2.0f;
+    float ancho = (tamano - (vidaMaxima - 1) * separacion) / vidaMaxima;
+    DibujarBarraVida(posicion.x, posicion.y - 9, ancho, 6.0f, separacion);
+}
+
+// Ataque cuerpo a cuerpo: si el objetivo toca la zona de ataque del zombie (su hitbox un poco
+// agrandada) y ya paso la espera, le quita vida con RecibirDano (que ya trae su inmunidad).
+void Enemigo::Atacar(Personaje& objetivo, float dt) {
+    if (!vivo || !objetivo.EstaVivo()) return;
+
+    if (tiempoParaAtacar > 0.0f) tiempoParaAtacar -= dt;
+
+    const float ALCANCE = 10.0f;   // cuanto se extiende su zona de ataque alrededor del cuerpo
+    Rectangle zona = { posicion.x - ALCANCE, posicion.y - ALCANCE, tamano + 2 * ALCANCE, tamano + 2 * ALCANCE };
+
+    if (tiempoParaAtacar <= 0.0f && CheckCollisionRecs(zona, objetivo.ObtenerHitbox())) {
+        objetivo.RecibirDano(danoAtaque);
+        tiempoParaAtacar = esperaAtaque;
+    }
 }
