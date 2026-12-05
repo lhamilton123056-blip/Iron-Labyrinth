@@ -34,7 +34,7 @@ public:
 };
 
 inline Jugador::Jugador(double x, double y, double velocidad)
-    : Personaje((float)x, (float)y, (float)velocidad, 65.0f) {
+    : Personaje((float)x, (float)y, (float)velocidad, 65.0f, 5) {   // 5 de vida
     ultimaMiradaIzquierda = false;
 
     velocidadExtra = 2.3f;
@@ -57,6 +57,11 @@ inline void Jugador::CargarTexturas() {
 }
 
 inline void Jugador::Mover(float dt) {
+    ActualizarInmunidad(dt);
+    if (!vivo) {                 // si murio, ya no responde al teclado
+        moviendose = false;
+        return;
+    }
     moviendose = false;
     mirandoIzquierda = false;
     quiereRecoger = IsKeyPressed(KEY_R);
@@ -129,7 +134,7 @@ inline void Jugador::ActualizarAnimacion(float dt) {
 
 inline void Jugador::Dibujar() {
     if (atacando == true) {
-        DrawTexturePro(ataque[frameAtaque], source, dest, origin, 0.0f, WHITE);
+        DrawTexturePro(ataque[frameAtaque], source, dest, origin, 0.0f, ColorTinte());
     } else {
         Personaje::Dibujar();
     }
