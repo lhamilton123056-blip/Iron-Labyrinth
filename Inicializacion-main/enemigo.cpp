@@ -7,15 +7,10 @@ static const float MARGEN_ENEMIGO = (TAM_CASILLA - TAM_ENEMIGO) / 2.0f;
 
 // x, y = esquina superior izquierda de la CASILLA donde aparece el enemigo
 Enemigo::Enemigo(float x, float y, float velocidad, int vida)
-    : Personaje(x + MARGEN_ENEMIGO, y + MARGEN_ENEMIGO, velocidad, TAM_ENEMIGO) {
+    : Personaje(x + MARGEN_ENEMIGO, y + MARGEN_ENEMIGO, velocidad, TAM_ENEMIGO, vida) {
     indiceRuta = 0;
     ultimoObjetivo = {-1, -1};
     tieneObjetivo = false;
-
-    this->vida = vida;
-    vidaMaxima = vida;
-    vivo = true;
-    tiempoInmune = 0.0f;
 }
 
 void Enemigo::CargarTexturas() {
@@ -64,7 +59,7 @@ void Enemigo::Perseguir(const Mapa& mapa, Casilla objetivo) {
 // Avanza hacia la siguiente casilla de la ruta, un eje a la vez (nunca en diagonal),
 // asi no se mete en las paredes de las esquinas.
 void Enemigo::Mover(float dt) {
-    if (tiempoInmune > 0.0f) tiempoInmune -= dt;   // la inmunidad tras un golpe se va acabando
+    ActualizarInmunidad(dt);
     moviendose = false;
     if (!vivo || !TieneRuta()) return;
 
@@ -99,38 +94,17 @@ void Enemigo::Mover(float dt) {
     }
 }
 
-// Resta vida. Despues de un golpe es inmune medio segundo, asi un solo ataque
-// (que dura varios cuadros) no lo mata de golpe.
+// La vida y la inmunidad son de Personaje. Aqui solo se agrega que, al morir, deja la ruta.
 void Enemigo::RecibirDano(int cantidad) {
-    if (!vivo || tiempoInmune > 0.0f) return;
-    vida -= cantidad;
-    tiempoInmune = 0.5f;
-    if (vida <= 0) {
-        vida = 0;
-        vivo = false;       // muerto: ya no se mueve ni se dibuja
+    Personaje::RecibirDano(cantidad);
+    if (!vivo) {
         ruta.clear();
-        moviendose = false;
     }
-}
-
-bool Enemigo::EstaVivo() const {
-    return vivo;
-}
-
-int Enemigo::ObtenerVida() const {
-    return vida;
 }
 
 void Enemigo::Dibujar() {
     if (!vivo) return;
-
-    // Se pone rojo mientras es inmune (acaba de recibir un golpe)
-    Color tinte = (tiempoInmune > 0.0f) ? RED : WHITE;
-    if (moviendose == true) {
-        DrawTexturePro(caminar[frameActual], source, dest, origin, 0.0f, tinte);
-    } else {
-        DrawTexturePro(reposo, source, dest, origin, 0.0f, tinte);
-    }
+    Personaje::Dibujar();   // sprite (rojo si acaba de recibir un golpe)
 
     // Barra de vida encima del zombie
     float relleno = tamano * ((float)vida / (float)vidaMaxima);

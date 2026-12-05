@@ -15,10 +15,6 @@ class Enemigo : public Personaje {
         Casilla ultimoObjetivo;      // casilla del jugador cuando se calculo la ruta
         bool tieneObjetivo;
 
-        int vida;                    // vida actual
-        int vidaMaxima;
-        bool vivo;
-        float tiempoInmune;          // despues de un golpe no recibe otro durante un rato
 
     public:
         // x, y = esquina superior izquierda de la CASILLA donde aparece (el constructor lo centra)
@@ -26,11 +22,8 @@ class Enemigo : public Personaje {
 
         void CargarTexturas() override;      // imagenes del zombie
         void Mover(float dt) override;       // sigue la ruta, un eje a la vez
-        void Dibujar() override;             // sprite (rojo si acaba de recibir un golpe) y barra de vida
-
-        void RecibirDano(int cantidad);      // resta vida; si llega a 0, muere
-        bool EstaVivo() const;
-        int ObtenerVida() const;
+        void Dibujar() override;             // dibuja como Personaje y le agrega la barra de vida
+        void RecibirDano(int cantidad) override;   // la vida es de Personaje; aqui ademas deja de seguir su ruta
 
         void AsignarRuta(const std::vector<Casilla>& nuevaRuta);
         bool TieneRuta() const;

@@ -124,6 +124,7 @@ void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa,
 
     //Imprimimos los FPS en la coordenada (10, 10)
     DrawFPS(10, 10);
+    DrawText(TextFormat("Vida: %d / %d", jugador.ObtenerVida(), jugador.ObtenerVidaMaxima()), 10, 40, 22, WHITE);
 }
 
 bool Boton(Rectangle area, const char* texto){
