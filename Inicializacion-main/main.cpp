@@ -97,6 +97,13 @@ void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa,
     Vector2 centro = jugador.ObtenerCentro();
     Casilla casillaJugador = PixelACasilla(centro.x, centro.y);
     for(Enemigo &e : enemigos){
+        if(!e.EstaVivo()) continue;   // los zombies muertos ya no hacen nada
+
+        // Si el jugador esta atacando y su golpe toca al zombie, le quita 1 de vida
+        if(jugador.EstaAtacando() && CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e.ObtenerHitbox())){
+            e.RecibirDano(1);
+        }
+
         e.Perseguir(mapa, casillaJugador);
         e.Mover(dt);
         e.ActualizarAnimacion(dt);
