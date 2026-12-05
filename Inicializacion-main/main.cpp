@@ -107,6 +107,7 @@ void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa,
         e.Perseguir(mapa, casillaJugador);
         e.Mover(dt);
         e.ActualizarAnimacion(dt);
+        e.Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
     }
     //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
     BeginDrawing();
@@ -124,7 +125,7 @@ void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa,
 
     //Imprimimos los FPS en la coordenada (10, 10)
     DrawFPS(10, 10);
-    DrawText(TextFormat("Vida: %d / %d", jugador.ObtenerVida(), jugador.ObtenerVidaMaxima()), 10, 40, 22, WHITE);
+    jugador.DibujarBarraVida(10, 42, 30, 16, 4);   // 5 barritas: se vacia una por cada golpe recibido
 }
 
 bool Boton(Rectangle area, const char* texto){
