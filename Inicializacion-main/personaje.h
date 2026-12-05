@@ -127,6 +127,17 @@ public:
     float ObtenerTamano() const { return tamano; }
     Rectangle ObtenerHitbox() const { return { posicion.x, posicion.y, tamano, tamano }; }
 
+    // Barra de vida por segmentos: una barrita por cada punto de vida maxima.
+    // Las que se pierden quedan vacias (oscuras). La usan el jugador (en pantalla) y los
+    // enemigos (encima del sprite), asi se ven iguales.
+    void DibujarBarraVida(float x, float y, float anchoSegmento, float alto, float separacion) const {
+        for (int i = 0; i < vidaMaxima; i++) {
+            Rectangle r = { x + i * (anchoSegmento + separacion), y, anchoSegmento, alto };
+            DrawRectangleRec(r, (i < vida) ? RED : DARKGRAY);
+            DrawRectangleLinesEx(r, 1.0f, BLACK);
+        }
+    }
+
     bool EstaVivo() const { return vivo; }
     int ObtenerVida() const { return vida; }
     int ObtenerVidaMaxima() const { return vidaMaxima; }
