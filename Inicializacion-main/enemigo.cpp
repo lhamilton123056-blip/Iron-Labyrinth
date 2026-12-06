@@ -123,10 +123,19 @@ void Enemigo::Dibujar() {
         Personaje::Dibujar();   // sprite (rojo si acaba de recibir un golpe)
     }
 
-    // Barra de vida encima del zombie: las mismas barritas que el jugador, ajustadas a su ancho
     float separacion = 2.0f;
-    float ancho = (tamano - (vidaMaxima - 1) * separacion) / vidaMaxima;
-    DibujarBarraVida(posicion.x, posicion.y - 9, ancho, 6.0f, separacion);
+    int barras = 3;                       
+    int barrasEncendidas = (vida + 3) / 4;   // cada 4 golpes se apaga una barra
+    float ancho = (tamano - (barras - 1) * separacion) / barras;
+   for (int i = 0; i < barras; i++) {
+    float x = posicion.x + i * (ancho + separacion);
+    Color color = DARKGRAY;              
+    if (i < barrasEncendidas) {
+        color = RED;                    
+    }
+    DrawRectangle((int)x, (int)(posicion.y - 9), (int)ancho, 6, color);
+}
+    
 }
 
 // Ataque cuerpo a cuerpo: si el objetivo toca la zona de ataque del zombie (su hitbox un poco

@@ -50,7 +50,7 @@ int main(){
     // Creamos un zombie en cada casilla marcada con E en el dibujo del nivel
     std::vector<Enemigo> enemigos;
     for(Vector2 aparicion : nivel.Enemigos()){
-        enemigos.push_back(Enemigo(aparicion.x, aparicion.y, 90.0f));// el tercer argumento es la velocidad
+       enemigos.push_back(Enemigo(aparicion.x, aparicion.y, 90.0f, 12)); 
     }
     for(Enemigo &e : enemigos){
         e.CargarTexturas();
