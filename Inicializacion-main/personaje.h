@@ -20,6 +20,22 @@ protected:
     bool mirandoIzquierda;     // true solo mientras camina hacia la izquierda
     bool moviendose;
 
+    // ---- vida (la heredan Jugador y Enemigo) ----
+    int vida;                  // vida actual
+    int vidaMaxima;
+    bool vivo;
+    float tiempoInmune;        // tiempo que le queda de inmunidad despues de un golpe
+    float duracionInmunidad;   // cuanto dura la inmunidad tras recibir un golpe
+
+    // Los hijos la llaman en su Mover() para que la inmunidad se vaya acabando
+    void ActualizarInmunidad(float dt) {
+        if (tiempoInmune > 0.0f) tiempoInmune -= dt;
+    }
+    // Rojo mientras es inmune (acaba de recibir un golpe), blanco normal
+    Color ColorTinte() const {
+        return (tiempoInmune > 0.0f) ? RED : WHITE;
+    }
+
     // Carga la imagen de reposo y las 8 de caminar de un personaje.
     // prefijo = ruta + nombre comun, por ejemplo "assets/Jugadores/Zombie/character_zombie_"
     void CargarCaminar(const char* prefijo) {
@@ -30,7 +46,7 @@ protected:
     }
 
 public:
-    Personaje(float x, float y, float velocidad, float tamano) {
+    Personaje(float x, float y, float velocidad, float tamano, int vida = 1) {
         this->posicion = { x, y };
         this->origin = { 0.0f, 0.0f };
         this->velocidad = velocidad;
@@ -42,6 +58,12 @@ public:
         moviendose = false;
         source = { 0.0f, 0.0f, 0.0f, 0.0f };
         dest = { 0.0f, 0.0f, tamano, tamano };
+
+        this->vida = vida;
+        vidaMaxima = vida;
+        vivo = true;
+        tiempoInmune = 0.0f;
+        duracionInmunidad = 0.5f;
     }
     virtual ~Personaje() {}
 
@@ -71,10 +93,24 @@ public:
     }
 
     virtual void Dibujar() {
+        if (!vivo) return;   // un personaje muerto ya no se dibuja
         if (moviendose == true) {
-            DrawTexturePro(caminar[frameActual], source, dest, origin, 0.0f, WHITE);
+            DrawTexturePro(caminar[frameActual], source, dest, origin, 0.0f, ColorTinte());
         } else {
-            DrawTexturePro(reposo, source, dest, origin, 0.0f, WHITE);
+            DrawTexturePro(reposo, source, dest, origin, 0.0f, ColorTinte());
+        }
+    }
+
+    // Resta vida. Despues de un golpe es inmune un rato, asi un mismo golpe (que dura
+    // varios cuadros) no lo mata de una vez. Si la vida llega a 0, muere.
+    virtual void RecibirDano(int cantidad) {
+        if (!vivo || tiempoInmune > 0.0f) return;
+        vida -= cantidad;
+        tiempoInmune = duracionInmunidad;
+        if (vida <= 0) {
+            vida = 0;
+            vivo = false;
+            moviendose = false;
         }
     }
 
@@ -90,4 +126,19 @@ public:
     Vector2 ObtenerCentro() const { return { posicion.x + tamano / 2.0f, posicion.y + tamano / 2.0f }; }
     float ObtenerTamano() const { return tamano; }
     Rectangle ObtenerHitbox() const { return { posicion.x, posicion.y, tamano, tamano }; }
+
+    // Barra de vida por segmentos: una barrita por cada punto de vida maxima.
+    // Las que se pierden quedan vacias (oscuras). La usan el jugador (en pantalla) y los
+    // enemigos (encima del sprite), asi se ven iguales.
+    void DibujarBarraVida(float x, float y, float anchoSegmento, float alto, float separacion) const {
+        for (int i = 0; i < vidaMaxima; i++) {
+            Rectangle r = { x + i * (anchoSegmento + separacion), y, anchoSegmento, alto };
+            DrawRectangleRec(r, (i < vida) ? RED : DARKGRAY);
+            DrawRectangleLinesEx(r, 1.0f, BLACK);
+        }
+    }
+
+    bool EstaVivo() const { return vivo; }
+    int ObtenerVida() const { return vida; }
+    int ObtenerVidaMaxima() const { return vidaMaxima; }
 };

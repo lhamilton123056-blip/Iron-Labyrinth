@@ -56,7 +56,6 @@ int main(){
         e.CargarTexturas();
     }
  
-    
     while (!WindowShouldClose()){//Mientras que la ventana no se cierre 
         float dt = GetFrameTime();// obtiene el tiempo de cada frame, 
             //util para las animaciones, normalmente se calcula en segundos
@@ -91,15 +90,24 @@ int main(){
 // #################################################################################
 void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa, float dt, Nivel &nivel){
     jugador.Mover(dt);
+    jugador.Chocar(nivel);
     jugador.ActualizarAnimacion(dt);
 
     // Los enemigos persiguen al jugador: casilla del jugador -> ruta del BFS -> caminar
     Vector2 centro = jugador.ObtenerCentro();
     Casilla casillaJugador = PixelACasilla(centro.x, centro.y);
     for(Enemigo &e : enemigos){
+        if(!e.EstaVivo()) continue;   // los zombies muertos ya no hacen nada
+
+        // Si el jugador esta atacando y su golpe toca al zombie, le quita 1 de vida
+        if(jugador.EstaAtacando() && CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e.ObtenerHitbox())){
+            e.RecibirDano(1);
+        }
+
         e.Perseguir(mapa, casillaJugador);
         e.Mover(dt);
         e.ActualizarAnimacion(dt);
+        e.Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
     }
     //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
     BeginDrawing();
@@ -117,6 +125,7 @@ void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa,
 
     //Imprimimos los FPS en la coordenada (10, 10)
     DrawFPS(10, 10);
+    jugador.DibujarBarraVida(10, 42, 30, 16, 4);   // 5 barritas: se vacia una por cada golpe recibido
 }
 
 bool Boton(Rectangle area, const char* texto){

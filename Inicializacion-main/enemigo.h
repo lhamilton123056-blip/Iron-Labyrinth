@@ -15,19 +15,42 @@ class Enemigo : public Personaje {
         Casilla ultimoObjetivo;      // casilla del jugador cuando se calculo la ruta
         bool tieneObjetivo;
 
+        int danoAtaque;              // cuanta vida le quita al objetivo en cada golpe
+        float esperaAtaque;          // segundos entre un golpe y el siguiente
+        float tiempoParaAtacar;      // cuenta regresiva: cuando llega a 0 puede golpear
+
+        // animacion de golpe (3 cuadros, igual que la del jugador)
+        Texture2D ataque[3];
+        bool atacando;               // true mientras dura el golpe (el zombie se queda quieto)
+        float tiempoAtaque;          // cuanto lleva dando el golpe
+        float duracionAtaque;        // cuanto dura el golpe completo
+        int frameAtaque;
+        bool ataqueIzquierda;        // true si el golpe va hacia la izquierda
+
+
     public:
         // x, y = esquina superior izquierda de la CASILLA donde aparece (el constructor lo centra)
-        Enemigo(float x, float y, float velocidad);
+        Enemigo(float x, float y, float velocidad, int vida = 3);
 
         void CargarTexturas() override;      // imagenes del zombie
         void Mover(float dt) override;       // sigue la ruta, un eje a la vez
+        void ActualizarAnimacion(float dt) override;   // caminar, o el golpe si esta atacando
+        void LiberarRecursos() override;     // libera tambien las imagenes del golpe
+        void Dibujar() override;             // dibuja como Personaje y le agrega la barra de vida
+        void RecibirDano(int cantidad) override;   // la vida es de Personaje; aqui ademas deja de seguir su ruta
+
+        // Si el objetivo (el jugador o cualquier Personaje) esta pegado al zombie y ya paso la
+        // espera, le quita vida. Llamarla una vez por cuadro.
+        void Atacar(Personaje& objetivo, float dt);
+        bool EstaAtacando() const;
 
         void AsignarRuta(const std::vector<Casilla>& nuevaRuta);
         bool TieneRuta() const;
         Casilla GetCasilla() const;          // casilla donde esta (segun el centro del sprite)
         bool EstaAlineado() const;           // true si esta justo en el centro de una casilla
 
-        // Pide al BFS una ruta hacia 'objetivo'. Solo recalcula cuando esta alineado
-        // en una casilla y el objetivo cambio (o no tiene ruta), para no dar vueltas raras.
+        // Pide al BFS una ruta hacia 'objetivo' y se detiene en la casilla de AL LADO (no encima).
+        // Solo recalcula cuando esta alineado en una casilla y el objetivo cambio,
+        // para no dar vueltas raras.
         void Perseguir(const Mapa& mapa, Casilla objetivo);
 };

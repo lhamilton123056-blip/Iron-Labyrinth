@@ -6,15 +6,28 @@
 static const float MARGEN_ENEMIGO = (TAM_CASILLA - TAM_ENEMIGO) / 2.0f;
 
 // x, y = esquina superior izquierda de la CASILLA donde aparece el enemigo
-Enemigo::Enemigo(float x, float y, float velocidad)
-    : Personaje(x + MARGEN_ENEMIGO, y + MARGEN_ENEMIGO, velocidad, TAM_ENEMIGO) {
+Enemigo::Enemigo(float x, float y, float velocidad, int vida)
+    : Personaje(x + MARGEN_ENEMIGO, y + MARGEN_ENEMIGO, velocidad, TAM_ENEMIGO, vida) {
     indiceRuta = 0;
     ultimoObjetivo = {-1, -1};
     tieneObjetivo = false;
+
+    danoAtaque = 1;
+    esperaAtaque = 1.0f;         // un golpe por segundo
+    tiempoParaAtacar = 0.6f;     // el primer golpe tarda un poco, para que el jugador reaccione
+
+    atacando = false;
+    tiempoAtaque = 0.0f;
+    duracionAtaque = 0.30f;      // el golpe dura 0.3 segundos
+    frameAtaque = 0;
+    ataqueIzquierda = false;
 }
 
 void Enemigo::CargarTexturas() {
     CargarCaminar("assets/Jugadores/Zombie/character_zombie_");   // reposo + caminar
+    for (int i = 0; i < 3; i++) {
+        ataque[i] = LoadTexture(TextFormat("assets/Jugadores/Zombie/character_zombie_attack%d.png", i));
+    }
 }
 
 // Guarda la ruta que calculo el BFS y empieza a seguirla desde su primera casilla
@@ -42,11 +55,15 @@ bool Enemigo::EstaAlineado() const {
 }
 
 void Enemigo::Perseguir(const Mapa& mapa, Casilla objetivo) {
+    if (!vivo) return;
     if (!EstaAlineado()) return;   // no cambiamos de ruta a medio camino entre casillas
 
     bool cambio = !tieneObjetivo || objetivo.fila != ultimoObjetivo.fila || objetivo.col != ultimoObjetivo.col;
-    if (cambio || !TieneRuta()) {
-        AsignarRuta(BuscarRutaBFS(mapa, GetCasilla(), objetivo));
+    if (cambio) {
+        std::vector<Casilla> camino = BuscarRutaBFS(mapa, GetCasilla(), objetivo);
+        // Quitamos la ultima casilla (la del jugador): el zombie se queda a su lado, no encima
+        if (!camino.empty()) camino.pop_back();
+        AsignarRuta(camino);
         ultimoObjetivo = objetivo;
         tieneObjetivo = true;
     }
@@ -55,8 +72,9 @@ void Enemigo::Perseguir(const Mapa& mapa, Casilla objetivo) {
 // Avanza hacia la siguiente casilla de la ruta, un eje a la vez (nunca en diagonal),
 // asi no se mete en las paredes de las esquinas.
 void Enemigo::Mover(float dt) {
+    ActualizarInmunidad(dt);
     moviendose = false;
-    if (!TieneRuta()) return;
+    if (!vivo || atacando || !TieneRuta()) return;   // mientras golpea se queda quieto
 
     // Punto de destino: la casilla actual de la ruta, con el sprite centrado en ella
     float objetivoX, objetivoY;
@@ -87,4 +105,76 @@ void Enemigo::Mover(float dt) {
             moviendose = false;
         }
     }
+}
+
+// La vida y la inmunidad son de Personaje. Aqui solo se agrega que, al morir, deja la ruta.
+void Enemigo::RecibirDano(int cantidad) {
+    Personaje::RecibirDano(cantidad);
+    if (!vivo) {
+        ruta.clear();
+    }
+}
+
+void Enemigo::Dibujar() {
+    if (!vivo) return;
+    if (atacando) {
+        DrawTexturePro(ataque[frameAtaque], source, dest, origin, 0.0f, ColorTinte());
+    } else {
+        Personaje::Dibujar();   // sprite (rojo si acaba de recibir un golpe)
+    }
+
+    // Barra de vida encima del zombie: las mismas barritas que el jugador, ajustadas a su ancho
+    float separacion = 2.0f;
+    float ancho = (tamano - (vidaMaxima - 1) * separacion) / vidaMaxima;
+    DibujarBarraVida(posicion.x, posicion.y - 9, ancho, 6.0f, separacion);
+}
+
+// Ataque cuerpo a cuerpo: si el objetivo toca la zona de ataque del zombie (su hitbox un poco
+// agrandada) y ya paso la espera, le quita vida con RecibirDano (que ya trae su inmunidad).
+void Enemigo::Atacar(Personaje& objetivo, float dt) {
+    // El cronometro del golpe avanza hasta que termina la animacion
+    if (atacando) {
+        tiempoAtaque += dt;
+        if (tiempoAtaque >= duracionAtaque) atacando = false;
+    }
+    if (!vivo || !objetivo.EstaVivo()) return;
+
+    if (tiempoParaAtacar > 0.0f) tiempoParaAtacar -= dt;
+
+    const float ALCANCE = 10.0f;   // cuanto se extiende su zona de ataque alrededor del cuerpo
+    Rectangle zona = { posicion.x - ALCANCE, posicion.y - ALCANCE, tamano + 2 * ALCANCE, tamano + 2 * ALCANCE };
+
+    if (tiempoParaAtacar <= 0.0f && CheckCollisionRecs(zona, objetivo.ObtenerHitbox())) {
+        objetivo.RecibirDano(danoAtaque);
+        tiempoParaAtacar = esperaAtaque;
+
+        // arranca la animacion del golpe, mirando hacia el objetivo
+        atacando = true;
+        tiempoAtaque = 0.0f;
+        ataqueIzquierda = objetivo.ObtenerCentro().x < ObtenerCentro().x;
+    }
+}
+
+bool Enemigo::EstaAtacando() const {
+    return atacando;
+}
+
+void Enemigo::ActualizarAnimacion(float dt) {
+    if (atacando) {
+        dest = { posicion.x, posicion.y, tamano, tamano };
+        frameAtaque = (int)(tiempoAtaque / (duracionAtaque / 3.0f));
+        if (frameAtaque > 2) frameAtaque = 2;
+        source = { 0, 0, (float)ataque[frameAtaque].width, (float)ataque[frameAtaque].height };
+        if (ataqueIzquierda) source.width = -source.width;   // efecto espejo
+        origin = { 0.0f, 0.0f };
+        return;
+    }
+    Personaje::ActualizarAnimacion(dt);   // caminar o reposo
+}
+
+void Enemigo::LiberarRecursos() {
+    for (int i = 0; i < 3; i++) {
+        UnloadTexture(ataque[i]);
+    }
+    Personaje::LiberarRecursos();   // caminar y reposo
 }
