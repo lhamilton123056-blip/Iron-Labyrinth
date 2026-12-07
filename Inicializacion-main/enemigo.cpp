@@ -1,6 +1,7 @@
 #include "enemigo.h"
 #include "conversion.h"   // PixelACasilla, CasillaAPixel y TAM_CASILLA (via nivel.h)
 #include <cmath>
+#include <string>
 
 // Distancia para que el sprite quede centrado dentro de una casilla
 static const float MARGEN_ENEMIGO = (TAM_CASILLA - TAM_ENEMIGO) / 2.0f;
@@ -23,11 +24,31 @@ Enemigo::Enemigo(float x, float y, float velocidad, int vida)
     ataqueIzquierda = false;
 }
 
+const char* Enemigo::PrefijoSprites() const {
+    return "assets/Jugadores/Zombie/character_zombie_";
+}
+
 void Enemigo::CargarTexturas() {
-    CargarCaminar("assets/Jugadores/Zombie/character_zombie_");   // reposo + caminar
+    std::string base = PrefijoSprites();
+    CargarCaminar(base.c_str());   // reposo + caminar
     for (int i = 0; i < 3; i++) {
-        ataque[i] = LoadTexture(TextFormat("assets/Jugadores/Zombie/character_zombie_attack%d.png", i));
+        ataque[i] = LoadTexture(TextFormat("%sattack%d.png", base.c_str(), i));
     }
+}
+
+// El zombie "piensa" persiguiendo al jugador. Los hijos lo redefinen.
+void Enemigo::Pensar(const Mapa& mapa, Casilla casillaJugador) {
+    Perseguir(mapa, casillaJugador);
+}
+
+// Ruta completa hasta una casilla exacta (a diferencia de Perseguir, no se queda al lado)
+void Enemigo::IrA(const Mapa& mapa, Casilla destino) {
+    if (!EstaAlineado()) return;
+    AsignarRuta(BuscarRutaBFS(mapa, GetCasilla(), destino));
+}
+
+void Enemigo::OlvidarObjetivo() {
+    tieneObjetivo = false;
 }
 
 // Guarda la ruta que calculo el BFS y empieza a seguirla desde su primera casilla

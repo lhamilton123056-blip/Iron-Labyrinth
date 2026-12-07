@@ -5,6 +5,7 @@
 #include "nivel.h" // Nivel 1: mapa dibujado con las imagenes de assets/Mapa
 #include "player.h"
 #include "enemigo.h"      // Enemigo (hereda de Personaje) y BFS
+#include "robot.h"         // Robot: otro tipo de enemigo (patrulla)
 #include "conversion.h"   // de pixeles a casillas del mapa
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
@@ -19,7 +20,7 @@ enum EstadoJuego{
 // ####################################################################
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
-void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa, float dt, Nivel &nivel);
+void jugando(Jugador &jugador, std::vector<Enemigo*> &enemigos, const Mapa &mapa, float dt, Nivel &nivel);
 //########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
@@ -47,13 +48,30 @@ int main(){
     // El nivel como matriz de 0 y 1, para que el BFS calcule rutas
     Mapa mapa = nivel.ComoMatriz();
 
+<<<<<<< Updated upstream
     // Creamos un zombie en cada casilla marcada con E en el dibujo del nivel
     std::vector<Enemigo> enemigos;
     for(Vector2 aparicion : nivel.Enemigos()){
        enemigos.push_back(Enemigo(aparicion.x, aparicion.y, 90.0f, 12)); 
+=======
+        // Lista de enemigos: permite almacenar zombies y robots mediante polimorfismo.
+    std::vector<Enemigo*> enemigos;
+
+    for(Vector2 aparicion : nivel.Enemigos()){
+        enemigos.push_back(new Enemigo(aparicion.x, aparicion.y, 90.0f, 12));
     }
-    for(Enemigo &e : enemigos){
-        e.CargarTexturas();
+>>>>>>> Stashed changes
+    }
+    // Puntos de patrulla de los robots (las p del dibujo), convertidos a casillas
+    std::vector<Casilla> puntosPatrulla;
+    for(Vector2 p : nivel.PuntosPatrulla()){
+        puntosPatrulla.push_back(PixelACasilla(p.x + 1.0f, p.y + 1.0f));
+    }
+    for(Vector2 aparicion : nivel.Robots()){     // un robot en cada R (patrulla)
+        enemigos.push_back(new Robot(aparicion.x, aparicion.y, 70.0f, 12, puntosPatrulla));
+    }
+    for(Enemigo *e : enemigos){
+        e->CargarTexturas();
     }
  
     while (!WindowShouldClose()){//Mientras que la ventana no se cierre 
@@ -80,34 +98,35 @@ int main(){
     UnloadTexture(fondo);
     nivel.LiberarRecursos();// liberamos las texturas del nivel
     jugador.LiberarRecursos();// liberamos las texturas del jugador
-    for(Enemigo &e : enemigos){
-        e.LiberarRecursos();// liberamos las texturas de los enemigos
+    for(Enemigo *e : enemigos){
+        e->LiberarRecursos();// liberamos las texturas de los enemigos
+        delete e;            // y los destruimos (los creamos con new)
     }
    // CloseWindow();// Cerramos la ventana (por que ya no esta abierta del while)
     return 0;
 }
 
 // #################################################################################
-void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa, float dt, Nivel &nivel){
+void jugando(Jugador &jugador, std::vector<Enemigo*> &enemigos, const Mapa &mapa, float dt, Nivel &nivel){
     jugador.Mover(dt);
     jugador.Chocar(nivel);
     jugador.ActualizarAnimacion(dt);
 
-    // Los enemigos persiguen al jugador: casilla del jugador -> ruta del BFS -> caminar
+    // Los enemigos piensan segun su tipo: casilla del jugador -> ruta del BFS -> caminar
     Vector2 centro = jugador.ObtenerCentro();
     Casilla casillaJugador = PixelACasilla(centro.x, centro.y);
-    for(Enemigo &e : enemigos){
-        if(!e.EstaVivo()) continue;   // los zombies muertos ya no hacen nada
+    for(Enemigo *e : enemigos){
+        if(!e->EstaVivo()) continue;   // los enemigos muertos ya no hacen nada
 
-        // Si el jugador esta atacando y su golpe toca al zombie, le quita 1 de vida
-        if(jugador.EstaAtacando() && CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e.ObtenerHitbox())){
-            e.RecibirDano(1);
+        // Si el jugador esta atacando y su golpe toca al enemigo, le quita 1 de vida
+        if(jugador.EstaAtacando() && CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e->ObtenerHitbox())){
+            e->RecibirDano(1);
         }
 
-        e.Perseguir(mapa, casillaJugador);
-        e.Mover(dt);
-        e.ActualizarAnimacion(dt);
-        e.Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
+        e->Pensar(mapa, casillaJugador);   // zombie: persigue. robot: patrulla (y persigue si te ve)
+        e->Mover(dt);
+        e->ActualizarAnimacion(dt);
+        e->Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
     }
     //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
     BeginDrawing();
@@ -116,8 +135,8 @@ void jugando(Jugador &jugador, std::vector<Enemigo> &enemigos, const Mapa &mapa,
     ClearBackground(BLACK);     
     nivel.Dibujar(); // dibujamos el mapa (antes que al jugador, para que quede encima)
 
-    for(Enemigo &e : enemigos){
-        e.Dibujar(); // dibujamos a los enemigos
+    for(Enemigo *e : enemigos){
+        e->Dibujar(); // dibujamos a los enemigos
     }
     jugador.Dibujar(); // dibujamos al jugador
     DrawText(jugador.EstaAtacando() ? "ATACANDO" : "quieto", 10, 70, 20, YELLOW);

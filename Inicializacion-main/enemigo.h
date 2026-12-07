@@ -6,8 +6,11 @@
 // Tamano con el que se dibuja el enemigo (cabe en un pasillo de 64 px)
 const float TAM_ENEMIGO = 56.0f;
 
-// Enemigo zombie. Hereda de Personaje y redefine Mover: en vez de leer el teclado,
-// camina siguiendo la ruta (lista de casillas) que le da el BFS.
+// Enemigo base (por defecto, el zombie). Hereda de Personaje y redefine Mover: en vez de leer
+// el teclado, camina siguiendo la ruta (lista de casillas) que le da el BFS.
+// Los otros tipos de enemigo (Robot) heredan de esta clase y cambian dos cosas:
+//   - Pensar(): COMO deciden a donde ir (el zombie persigue, el robot patrulla)
+//   - PrefijoSprites(): que imagenes usan
 class Enemigo : public Personaje {
     private:
         std::vector<Casilla> ruta;   // camino calculado por el BFS
@@ -27,17 +30,26 @@ class Enemigo : public Personaje {
         int frameAtaque;
         bool ataqueIzquierda;        // true si el golpe va hacia la izquierda
 
+    protected:
+        // Para los hijos: ir hasta una casilla exacta (ruta completa del BFS)
+        void IrA(const Mapa& mapa, Casilla destino);
+        // Para los hijos: olvida a quien perseguia, asi la proxima vez recalcula la ruta
+        void OlvidarObjetivo();
 
     public:
         // x, y = esquina superior izquierda de la CASILLA donde aparece (el constructor lo centra)
         Enemigo(float x, float y, float velocidad, int vida = 3);
 
-        void CargarTexturas() override;      // imagenes del zombie
+        void CargarTexturas() override;      // imagenes (segun PrefijoSprites)
         void Mover(float dt) override;       // sigue la ruta, un eje a la vez
         void ActualizarAnimacion(float dt) override;   // caminar, o el golpe si esta atacando
         void LiberarRecursos() override;     // libera tambien las imagenes del golpe
         void Dibujar() override;             // dibuja como Personaje y le agrega la barra de vida
         void RecibirDano(int cantidad) override;   // la vida es de Personaje; aqui ademas deja de seguir su ruta
+
+        // ---- polimorfismo: cada tipo de enemigo redefine estas dos ----
+        virtual void Pensar(const Mapa& mapa, Casilla casillaJugador);   // zombie: persigue
+        virtual const char* PrefijoSprites() const;   // carpeta + nombre comun de sus imagenes
 
         // Si el objetivo (el jugador o cualquier Personaje) esta pegado al zombie y ya paso la
         // espera, le quita vida. Llamarla una vez por cuadro.

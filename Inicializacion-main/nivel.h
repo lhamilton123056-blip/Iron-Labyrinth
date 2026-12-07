@@ -8,8 +8,9 @@ const int TAM_CASILLA = 64;
 
 // Nivel del juego. Se dibuja a partir de un dibujo hecho con texto:
 //   #  pared        .  piso
-//   P  jugador      E  enemigo
+//   P  jugador      E  enemigo zombie (persigue)
 //   O  objeto       S  salida (meta)
+//   R  robot (patrulla)   p  punto de patrulla del robot (en orden de lectura)
 class Nivel {
     private:
         std::vector<std::string> dibujo;
@@ -43,9 +44,9 @@ class Nivel {
                 "#.##.##.##.##.#",
                 "#.....#.#.....#",
                 "###.........###",
-                "#.....#E#.....#",
+                "#....p#E#.....#",
                 "#.##.##.##.##.#",
-                "#.....#.#....S#",
+                "#R...p#.#....S#",
                 "###############"
             };
             piso   = LoadTexture("assets/Mapa/floor_tiles_tan_small.png");
@@ -68,6 +69,8 @@ class Nivel {
             return s.empty() ? Vector2{0, 0} : s[0];
         }
         std::vector<Vector2> Enemigos() const { return Buscar('E'); }
+        std::vector<Vector2> Robots() const { return Buscar('R'); }
+        std::vector<Vector2> PuntosPatrulla() const { return Buscar('p'); }
         std::vector<Vector2> Objetos() const { return Buscar('O'); }
 
         // true si la casilla es una pared (fuera del mapa tambien cuenta como pared)
