@@ -48,19 +48,11 @@ int main(){
     // El nivel como matriz de 0 y 1, para que el BFS calcule rutas
     Mapa mapa = nivel.ComoMatriz();
 
-<<<<<<< Updated upstream
-    // Creamos un zombie en cada casilla marcada con E en el dibujo del nivel
-    std::vector<Enemigo> enemigos;
-    for(Vector2 aparicion : nivel.Enemigos()){
-       enemigos.push_back(Enemigo(aparicion.x, aparicion.y, 90.0f, 12)); 
-=======
-        // Lista de enemigos: permite almacenar zombies y robots mediante polimorfismo.
+    // Lista de enemigos. Son punteros a Enemigo, asi la misma lista guarda zombies y robots
+    // y cada uno se comporta a su manera (polimorfismo).
     std::vector<Enemigo*> enemigos;
-
-    for(Vector2 aparicion : nivel.Enemigos()){
-        enemigos.push_back(new Enemigo(aparicion.x, aparicion.y, 90.0f, 12));
-    }
->>>>>>> Stashed changes
+    for(Vector2 aparicion : nivel.Enemigos()){   // un zombie en cada E (persigue)
+        enemigos.push_back(new Enemigo(aparicion.x, aparicion.y, 90.0f, 12));// velocidad y vida
     }
     // Puntos de patrulla de los robots (las p del dibujo), convertidos a casillas
     std::vector<Casilla> puntosPatrulla;
