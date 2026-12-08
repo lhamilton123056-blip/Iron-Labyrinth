@@ -1,6 +1,6 @@
 #pragma once
 #include "Item.h"
-#include "Player.h"
+// (No hace falta incluir player.h: Item.h ya declara "class Jugador;" y Usar() solo recibe una referencia)
 
 // Los 3 materiales posibles de una espada
 enum class MaterialEspada { MADERA, PIEDRA, HIERRO }; // Usamos una enumeracion pues solo puede ser de un tipo de material
@@ -31,6 +31,7 @@ public:
         durabilidadActual = durabilidadMax; // empieza nueva, al 100%
     }
 
+    MaterialEspada GetMaterial() const { return material; }   // para saber que icono dibujar
     int GetDanio() const { return danio; }
     int GetDurabilidadActual() const { return durabilidadActual; }
     int GetDurabilidadMax() const { return durabilidadMax; }
