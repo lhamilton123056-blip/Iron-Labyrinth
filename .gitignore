@@ -1,0 +1,4 @@
+# Ejecutables y archivos generados al compilar: no se suben a git
+*.exe
+*.o
+*.obj
