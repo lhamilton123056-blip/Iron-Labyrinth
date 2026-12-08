@@ -9,7 +9,8 @@ const int TAM_CASILLA = 64;
 // Nivel del juego. Se dibuja a partir de un dibujo hecho con texto:
 //   #  pared        .  piso
 //   P  jugador      E  enemigo zombie (persigue)
-//   O  objeto       S  salida (meta)
+//   O  objeto (espada en el piso)   S  salida (meta)
+//   C  cofre
 //   R  robot (patrulla)   p  punto de patrulla del robot (en orden de lectura)
 class Nivel {
     private:
@@ -17,7 +18,6 @@ class Nivel {
         Texture2D piso;
         Texture2D pared;
         Texture2D puerta;
-        Texture2D objeto;
 
         // Centro de una casilla, util para colocar personajes y objetos
         Vector2 EsquinaDe(int fila, int col) const {
@@ -40,6 +40,8 @@ class Nivel {
         void CargarNivel1() {
             dibujo = {
                 "###############",
+                "#.C..O...O.O..#",     // sala de objetos: C = cofre, O = espadas en el piso
+                "#######.#######",     // la entrada a la sala esta en la columna 7
                 "#P....#.....O.#",
                 "#.##.##.##.##.#",
                 "#.....#.#.....#",
@@ -52,7 +54,6 @@ class Nivel {
             piso   = LoadTexture("assets/Mapa/floor_tiles_tan_small.png");
             pared  = LoadTexture("assets/Mapa/wall_stone.png");
             puerta = LoadTexture("assets/Mapa/door_metal_gate_lock.png");
-            objeto = LoadTexture("assets/Mapa/timber_square_planks.png");
         }
 
         // Tamano total del nivel en pixeles
@@ -72,6 +73,7 @@ class Nivel {
         std::vector<Vector2> Robots() const { return Buscar('R'); }
         std::vector<Vector2> PuntosPatrulla() const { return Buscar('p'); }
         std::vector<Vector2> Objetos() const { return Buscar('O'); }
+        std::vector<Vector2> Cofres() const { return Buscar('C'); }
 
         // true si la casilla es una pared (fuera del mapa tambien cuenta como pared)
         bool EsPared(int fila, int col) const {
@@ -128,11 +130,6 @@ class Nivel {
                             Rectangle o = { 0, 0, (float)puerta.width, (float)puerta.height };
                             DrawTexturePro(puerta, o, destino, {0, 0}, 0.0f, WHITE);
                         }
-                        if (ch == 'O') {
-                            Rectangle o = { 0, 0, (float)objeto.width, (float)objeto.height };
-                            Rectangle d = { destino.x + 12, destino.y + 12, 40, 40 };
-                            DrawTexturePro(objeto, o, d, {0, 0}, 0.0f, WHITE);
-                        }
                     }
                 }
             }
@@ -142,6 +139,5 @@ class Nivel {
             UnloadTexture(piso);
             UnloadTexture(pared);
             UnloadTexture(puerta);
-            UnloadTexture(objeto);
         }
 };
