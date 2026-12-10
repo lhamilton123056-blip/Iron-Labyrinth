@@ -14,7 +14,8 @@
 enum EstadoJuego{
     MENU = 0,
     JUGANDO,
-    PAUSA, 
+    PAUSA,
+    DERROTA, 
     SALIDA
 };
 
@@ -23,6 +24,7 @@ enum EstadoJuego{
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
 void jugando(Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel);
+bool DibujarDerrota(EstadoJuego &estado);
 //########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
@@ -86,6 +88,18 @@ int main(){
                 break;
             case JUGANDO:
                 jugando(jugador, enemigos, objetos, equipo, mapa, dt, nivel);
+                if(!jugador.EstaVivo()){
+                    estadoActual = DERROTA;    
+                }
+            break;
+            case DERROTA:
+                if(DibujarDerrota(estadoActual)){ 
+                    jugador.Reiniciar();
+                    for(Enemigo *e : enemigos){
+                        e->Reiniciar();
+                    }
+                    estadoActual = JUGANDO;
+                }
             break;
             case PAUSA:   // todavia sin pantalla
             case SALIDA:  // el ciclo termina solo (ver la condicion del while)
@@ -180,4 +194,15 @@ void DibujarMenu(Texture2D fondo, EstadoJuego &estado){
     if(Boton({15, 360, 200, 40}, "SALIR")){
         estado = SALIDA;
     }
+}
+bool DibujarDerrota(EstadoJuego &estado){
+    BeginDrawing();
+    ClearBackground(BLACK);
+    float centro = GetScreenWidth() / 2.0f;
+    DrawText("HAS PERDIDO", (int)centro - 140, 150, 40, RED);
+    bool reiniciar = Boton({centro - 100, 260, 200, 40}, "REINICIAR");
+    if(Boton({centro - 100, 320, 200, 40}, "SALIR")){
+        estado = SALIDA;
+    }
+    return reiniciar;
 }
