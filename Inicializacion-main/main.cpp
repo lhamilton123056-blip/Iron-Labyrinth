@@ -23,8 +23,9 @@ enum EstadoJuego{
 // ####################################################################
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
-void jugando(Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel);
+void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara);
 bool DibujarDerrota(EstadoJuego &estado);
+void DibujarPausa(EstadoJuego &estado);
 //########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
@@ -48,6 +49,24 @@ int main(){
     Vector2 inicio = nivel.InicioJugador();
     Jugador jugador(inicio.x, inicio.y, 200.0f);// el tercer argumento es la velocidad
     jugador.CargarTexturas(); // cargamos las texturas del jugador
+
+
+    //Como el mapa es grande, necesitamos una camra que siga al jugador, 
+    //existe la variable Camera2D, qu econ ayuda de target se posiciona en lo que debe de seguir, en este caso al jugador
+    Camera2D camara = {0};
+
+    camara.target = jugador.ObtenerCentro();
+
+    camara.offset = {//dónde colocamos el objeto en la pantalla
+        GetScreenWidth() / 2.0f,
+        GetScreenHeight() / 2.0f
+    };
+
+    camara.rotation = 0.0f;//no queremos rotar en el mapa, asi que lo dejamos en cero
+    camara.zoom = 1.0f;// poquito de zoom
+
+
+
 
     // El nivel como matriz de 0 y 1, para que el BFS calcule rutas
     Mapa mapa = nivel.ComoMatriz();
@@ -81,13 +100,15 @@ int main(){
             //util para las animaciones, normalmente se calcula en segundos
         switch(estadoActual){
             case MENU:
+                BeginDrawing();
+                ClearBackground(BLACK);
                 DibujarMenu(fondo, estadoActual);
-                if(estadoActual == JUGANDO){ // se presiono JUGAR: ajustamos la ventana al nivel
-                    SetWindowSize(nivel.Ancho(), nivel.Alto());
-                }
+                // if(estadoActual == JUGANDO){ // se presiono JUGAR: ajustamos la ventana al nivel
+                //     SetWindowSize(nivel.Ancho(), nivel.Alto());
+                // }
                 break;
             case JUGANDO:
-                jugando(jugador, enemigos, objetos, equipo, mapa, dt, nivel);
+                jugando(estadoActual,jugador, enemigos, objetos, equipo, mapa, dt, nivel, camara);
                 if(!jugador.EstaVivo()){
                     estadoActual = DERROTA;    
                 }
@@ -101,7 +122,9 @@ int main(){
                     estadoActual = JUGANDO;
                 }
             break;
-            case PAUSA:   // todavia sin pantalla
+            case PAUSA:   
+                DibujarPausa(estadoActual);
+                break;
             case SALIDA:  // el ciclo termina solo (ver la condicion del while)
             break;
         }
@@ -122,10 +145,11 @@ int main(){
 }
 
 // #################################################################################
-void jugando(Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel){
+void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara){
     jugador.Mover(dt);
     jugador.Chocar(nivel);
     jugador.ActualizarAnimacion(dt);
+    camara.target = jugador.ObtenerCentro();
 
     equipo.Actualizar(dt);
     objetos.Actualizar(jugador, equipo);   // tecla E: recoger objetos / abrir el cofre; clic: tomar del cofre
@@ -148,26 +172,40 @@ void jugando(Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &obj
         e->ActualizarAnimacion(dt);
         e->Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
     }
-    //Inicializar el dibujo (siempre que se inicializa debe finalizarse también)
-    BeginDrawing();
 
-    //Limpia fondo a color negro
-    ClearBackground(BLACK);     
-    nivel.Dibujar(); // dibujamos el mapa (antes que al jugador, para que quede encima)
-    objetos.Dibujar(); // espadas en el piso y cofres
+    BeginDrawing();
+    ClearBackground(BLACK);
+
+    // TODO lo que pertenece al mundo del juego
+    BeginMode2D(camara);
+
+    nivel.Dibujar();
+    objetos.Dibujar();
 
     for(Enemigo *e : enemigos){
-        e->Dibujar(); // dibujamos a los enemigos
+        e->Dibujar();
     }
-    jugador.Dibujar(); // dibujamos al jugador
-    DrawText(jugador.EstaAtacando() ? "ATACANDO" : "quieto", 10, 70, 20, YELLOW);
-    if (jugador.EstaAtacando()) DrawRectangleLinesEx(jugador.ObtenerZonaAtaque(), 2, RED);
 
-    //Imprimimos los FPS en la coordenada (10, 10)
+    jugador.Dibujar();
+
+    // La zona de ataque también usa coordenadas del mundo
+    if(jugador.EstaAtacando()){
+        DrawRectangleLinesEx(jugador.ObtenerZonaAtaque(), 2, RED);
+    }
+
+    EndMode2D();
+    if(Boton({700, 10, 210, 40}, "PAUSAR")){// agregar boton de pausa
+        estadoActual = PAUSA;
+    }   
+
+    // TODO lo que pertenece a la interfaz (coordenadas de pantalla)
+    DrawText(jugador.EstaAtacando() ? "ATACANDO" : "quieto",
+            10, 70, 20, YELLOW);
+
     DrawFPS(10, 10);
-    jugador.DibujarBarraVida(10, 42, 30, 16, 4);   // 5 barritas: se vacia una por cada golpe recibido
-    equipo.DibujarHUD(10, 98);                     // espada equipada, su durabilidad y avisos
-    objetos.DibujarInterfaz();                     // cuadricula del cofre (si esta abierto), encima de todo
+    jugador.DibujarBarraVida(10, 42, 30, 16, 4);
+    equipo.DibujarHUD(10, 98);
+    objetos.DibujarInterfaz();
 }
 
 bool Boton(Rectangle area, const char* texto){
@@ -178,7 +216,7 @@ bool Boton(Rectangle area, const char* texto){
         color = GRAY;
     }
     DrawRectangleRec(area, color);
-    DrawText(texto, area.x + 67, area.y + 13, 20, WHITE);
+    DrawText(texto, area.x + 65, area.y + 12, 20, WHITE);
     if(encima && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         return true;
     }
@@ -205,4 +243,20 @@ bool DibujarDerrota(EstadoJuego &estado){
         estado = SALIDA;
     }
     return reiniciar;
+}
+
+
+void DibujarPausa(EstadoJuego &estado){// ventana de pausa
+    BeginDrawing();
+    ClearBackground(BLACK);
+
+    DrawText("JUEGO EN PAUSA", 300, 120, 40, WHITE);
+
+    if(Boton({350, 230, 280, 45}, "CONTINUAR")){
+        estado = JUGANDO;
+    }
+
+    if(Boton({350, 300, 280, 45}, "SALIR")){
+        estado = MENU;
+    }
 }
