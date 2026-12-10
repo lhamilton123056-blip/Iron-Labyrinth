@@ -18,6 +18,7 @@ private:
     Vector2 posicion; 
     float radio = 48.0f; // para saber que tan cerca debe estar el jugador para abrirlo
     bool interfazAbierta = false;
+    std::string idCerradura;   // "" = cofre libre
 
     // Cada posicion de la lista es una casilla. nullptr = casilla vacia
     std::vector<Item*> slots;
@@ -28,8 +29,7 @@ private:
     Texture2D texturaCuadricula;
 
 public:
-    Cofre(Vector2 posicion) : posicion(posicion) {
-        // Creamos las 18 casillas, todas vacias al inicio
+    Cofre(Vector2 posicion, const std::string& idCerradura) : posicion(posicion), idCerradura(idCerradura) {
         slots.resize(TOTAL_SLOTS, nullptr);
     }
 
@@ -116,6 +116,9 @@ public:
         }
         return nullptr;
     }
+
+    bool EstaBloqueado() const { return !idCerradura.empty(); }
+    const std::string& GetIdCerradura() const { return idCerradura; }
 
     // Si el jugador hizo click en una casilla que tiene un item, se va al inventario
     void RecolectarSlot(int indiceSlot, Inventory& inventarioJugador) {

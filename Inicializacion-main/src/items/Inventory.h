@@ -2,6 +2,8 @@
 #include "Item.h"
 #include <vector>
 #include <ostream>
+#include "Llave.h"
+#include <functional>
 
 class Inventory {
 private:
@@ -53,5 +55,26 @@ public:
             os << "  - " << *item << "\n"; // reutiliza el operador<< que ya hicimos en Item
         }
         return os;
+    }
+
+    Item* Buscar(const std::function<bool(const Item*)>& condicion) const {
+        for (Item* item : items) {
+            if (condicion(item)) return item;
+        }
+        return nullptr;
+    }
+
+    void Extraer(Item* item) {
+        for (size_t i = 0; i < items.size(); i++) {
+            if (items[i] == item) { items.erase(items.begin() + i); return; }
+        }
+    }
+
+    Llave* BuscarLlave(const std::string& idCerradura) const {
+        for (Item* item : items) {
+            Llave* l = dynamic_cast<Llave*>(item);
+            if (l != nullptr && l->GetIdCerradura() == idCerradura) return l;
+        }
+        return nullptr;
     }
 };
