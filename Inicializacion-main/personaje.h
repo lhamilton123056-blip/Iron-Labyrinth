@@ -139,6 +139,7 @@ public:
     }
 
     bool EstaVivo() const { return vivo; }
+    bool EstaInmune() const { return tiempoInmune > 0.0f; }   // acaba de recibir un golpe
     int ObtenerVida() const { return vida; }
     int ObtenerVidaMaxima() const { return vidaMaxima; }
 };
