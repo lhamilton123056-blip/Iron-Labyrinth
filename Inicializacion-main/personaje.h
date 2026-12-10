@@ -25,7 +25,8 @@ protected:
     int vidaMaxima;
     bool vivo;
     float tiempoInmune;        // tiempo que le queda de inmunidad despues de un golpe
-    float duracionInmunidad;   // cuanto dura la inmunidad tras recibir un golpe
+    float duracionInmunidad;
+    Vector2 posicionInicial;   // cuanto dura la inmunidad tras recibir un golpe
 
     // Los hijos la llaman en su Mover() para que la inmunidad se vaya acabando
     void ActualizarInmunidad(float dt) {
@@ -48,6 +49,7 @@ protected:
 public:
     Personaje(float x, float y, float velocidad, float tamano, int vida = 1) {
         this->posicion = { x, y };
+        posicionInicial = { x, y };
         this->origin = { 0.0f, 0.0f };
         this->velocidad = velocidad;
         this->tamano = tamano;
@@ -139,6 +141,13 @@ public:
     }
 
     bool EstaVivo() const { return vivo; }
+    virtual void Reiniciar() {
+    posicion = posicionInicial;  
+    vida = vidaMaxima;            
+    vivo = true;
+    tiempoInmune = 0.0f;
+    moviendose = false;
+}
     bool EstaInmune() const { return tiempoInmune > 0.0f; }   // acaba de recibir un golpe
     int ObtenerVida() const { return vida; }
     int ObtenerVidaMaxima() const { return vidaMaxima; }

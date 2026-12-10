@@ -9,6 +9,7 @@ class Jugador : public Personaje {
 private:
     Texture2D ataque[3];
     bool ultimaMiradaIzquierda;   // recuerda hacia donde miro por ultima vez
+    int direccionGolpe;
 
     float velocidadExtra;         // hace al monito  mas rapido con Q
 
@@ -41,6 +42,7 @@ public:
 inline Jugador::Jugador(double x, double y, double velocidad)
     : Personaje((float)x, (float)y, (float)velocidad, 65.0f, 5) {   // 5 de vida
     ultimaMiradaIzquierda = false;
+    direccionGolpe = 0;
 
     velocidadExtra = 2.3f;
 
@@ -75,6 +77,10 @@ inline void Jugador::Mover(float dt) {
     moviendose = false;
     mirandoIzquierda = false;
     quiereRecoger = IsKeyPressed(KEY_E);
+    if (IsKeyDown(KEY_UP)) direccionGolpe = 2;
+    if (IsKeyDown(KEY_DOWN)) direccionGolpe = 3;
+    if (IsKeyDown(KEY_LEFT)) direccionGolpe = 1;
+    if (IsKeyDown(KEY_RIGHT)) direccionGolpe = 0;
 
     if (IsKeyDown(KEY_W) && atacando == false) {
         atacando = true;
@@ -173,12 +179,11 @@ inline Rectangle Jugador::CajaDeChoque() const {
 }
 
 inline Rectangle Jugador::ObtenerZonaAtaque() const {
-    float anchoGolpe = 40.0f;
-    float x = posicion.x + tamano;
-    if (ultimaMiradaIzquierda == true) {
-        x = posicion.x - anchoGolpe;
-    }
-    return { x, posicion.y, anchoGolpe, tamano };
+    float largo = 40.0f;   // que tan lejos llega el golpe
+    if (direccionGolpe == 1) return { posicion.x - largo, posicion.y, largo, tamano };    
+    if (direccionGolpe == 2) return { posicion.x, posicion.y - largo, tamano, largo };    
+    if (direccionGolpe == 3) return { posicion.x, posicion.y + tamano, tamano, largo };   
+    return { posicion.x + tamano, posicion.y, largo, tamano };                            
 }
 
 inline bool Jugador::QuiereRecoger() const {
