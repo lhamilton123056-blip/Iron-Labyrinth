@@ -3,24 +3,22 @@
 #include "personaje.h"
 #include "nivel.h"
 
-// Jugador: hereda de Personaje (posicion, velocidad, caminar, reposo, animacion de caminar)
-// y agrega lo propio del jugador: teclado, correr, atacar y recoger.
 class Jugador : public Personaje {
 private:
     Texture2D ataque[3];
-    bool ultimaMiradaIzquierda;   // recuerda hacia donde miro por ultima vez
-    int direccionGolpe;
+    bool ultimaMiradaIzquierda;
+    int direccionGolpe; // 0 = derecha, 1 = izquierda, 2 = arriba, 3 = abajo
 
-    float velocidadExtra;         // hace al monito  mas rapido con Q
+    float velocidadExtra;
 
     bool atacando;
-    float tiempoAtaque;           // cuanto lleva dando el golpe
-    float duracionAtaque;         // cuanto dura el golpe completo
+    float tiempoAtaque;
+    float duracionAtaque;
     int frameAtaque;
 
-    bool quiereRecoger;           // true solo encuando el monito quiera recoger algo con R
-    float alcanceInteraccion;     // que tan lejos alcanza a tomar las cosas el monito
-    float xAntes;  
+    bool quiereRecoger;
+    float alcanceInteraccion;
+    float xAntes;
     float yAntes;
 
 public:
@@ -40,7 +38,7 @@ public:
 };
 
 inline Jugador::Jugador(double x, double y, double velocidad)
-    : Personaje((float)x, (float)y, (float)velocidad, 65.0f, 5) {   // 5 de vida
+    : Personaje((float)x, (float)y, (float)velocidad, 65.0f, 5) {
     ultimaMiradaIzquierda = false;
     direccionGolpe = 0;
 
@@ -48,7 +46,7 @@ inline Jugador::Jugador(double x, double y, double velocidad)
 
     atacando = false;
     tiempoAtaque = 0.0f;
-    duracionAtaque = 0.30f;      // el golpe dura 0.3 segundos
+    duracionAtaque = 0.30f;
     frameAtaque = 0;
 
     quiereRecoger = false;
@@ -57,9 +55,8 @@ inline Jugador::Jugador(double x, double y, double velocidad)
     yAntes = (float)y;
 }
 
-
 inline void Jugador::CargarTexturas() {
-    CargarCaminar("assets/Jugadores/Protagonista1/character_malePerson_");   // reposo + caminar
+    CargarCaminar("assets/Jugadores/Protagonista1/character_malePerson_");
 
     ataque[0] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_attack0.png");
     ataque[1] = LoadTexture("assets/Jugadores/Protagonista1/character_malePerson_attack1.png");
@@ -67,27 +64,42 @@ inline void Jugador::CargarTexturas() {
 }
 
 inline void Jugador::Mover(float dt) {
-    xAntes = posicion.x; 
+    xAntes = posicion.x;
     yAntes = posicion.y;
     ActualizarInmunidad(dt);
-    if (!vivo) {                 // si murio, ya no responde al teclado
+    if (!vivo) {
         moviendose = false;
         return;
     }
+
     moviendose = false;
     mirandoIzquierda = false;
     quiereRecoger = IsKeyPressed(KEY_E);
-    if (IsKeyDown(KEY_UP)) direccionGolpe = 2;
-    if (IsKeyDown(KEY_DOWN)) direccionGolpe = 3;
-    if (IsKeyDown(KEY_LEFT)) direccionGolpe = 1;
-    if (IsKeyDown(KEY_RIGHT)) direccionGolpe = 0;
 
-    if (IsKeyDown(KEY_W) && atacando == false) {
+    // Actualiza direccionGolpe con la última flecha presionada en las 4 direcciones
+    if (IsKeyPressed(KEY_RIGHT)) direccionGolpe = 0;
+    if (IsKeyPressed(KEY_LEFT))  direccionGolpe = 1;
+    if (IsKeyPressed(KEY_UP))    direccionGolpe = 2;
+    if (IsKeyPressed(KEY_DOWN))  direccionGolpe = 3;
+
+    bool actualSigueApretada = (direccionGolpe == 0 && IsKeyDown(KEY_RIGHT)) ||
+                               (direccionGolpe == 1 && IsKeyDown(KEY_LEFT))  ||
+                               (direccionGolpe == 2 && IsKeyDown(KEY_UP))    ||
+                               (direccionGolpe == 3 && IsKeyDown(KEY_DOWN));
+
+    if (!actualSigueApretada) {
+        if (IsKeyDown(KEY_RIGHT))     direccionGolpe = 0;
+        else if (IsKeyDown(KEY_LEFT)) direccionGolpe = 1;
+        else if (IsKeyDown(KEY_UP))   direccionGolpe = 2;
+        else if (IsKeyDown(KEY_DOWN)) direccionGolpe = 3;
+    }
+
+    if (IsKeyDown(KEY_W) && !atacando) {
         atacando = true;
         tiempoAtaque = 0.0f;
     }
-    // Mientras golpea, el cronometro avanza y el monito se queda quieto
-    if (atacando == true) {
+
+    if (atacando) {
         tiempoAtaque += dt;
         if (tiempoAtaque >= duracionAtaque) {
             if (IsKeyDown(KEY_W)) {
@@ -124,16 +136,16 @@ inline void Jugador::Mover(float dt) {
         ultimaMiradaIzquierda = false;
     }
 }
-  
+
 inline void Jugador::Chocar(const Nivel& nivel) {
-    if (nivel.ChocaConPared(CajaDeChoque())) {  
-        posicion.x = xAntes;                    
+    if (nivel.ChocaConPared(CajaDeChoque())) {
+        posicion.x = xAntes;
         posicion.y = yAntes;
     }
 }
 
 inline void Jugador::ActualizarAnimacion(float dt) {
-    if (atacando == true) {
+    if (atacando) {
         dest = { posicion.x, posicion.y, tamano, tamano };
         frameAtaque = (int)(tiempoAtaque / (duracionAtaque / 3.0f));
         if (frameAtaque > 2) {
@@ -145,18 +157,17 @@ inline void Jugador::ActualizarAnimacion(float dt) {
             (float)ataque[frameAtaque].width,
             (float)ataque[frameAtaque].height
         };
-        if (ultimaMiradaIzquierda == true) {
+        if (ultimaMiradaIzquierda) {
             source.width = -source.width;
         }
         origin = {0.0f, 0.0f};
         return;
     }
-    // Si no ataca, la animacion de caminar es la de la clase base
     Personaje::ActualizarAnimacion(dt);
 }
 
 inline void Jugador::Dibujar() {
-    if (atacando == true) {
+    if (atacando) {
         DrawTexturePro(ataque[frameAtaque], source, dest, origin, 0.0f, ColorTinte());
     } else {
         Personaje::Dibujar();
@@ -167,7 +178,7 @@ inline void Jugador::LiberarRecursos() {
     UnloadTexture(ataque[0]);
     UnloadTexture(ataque[1]);
     UnloadTexture(ataque[2]);
-    Personaje::LiberarRecursos();   // caminar y reposo
+    Personaje::LiberarRecursos();
 }
 
 inline bool Jugador::EstaAtacando() const {
@@ -179,11 +190,11 @@ inline Rectangle Jugador::CajaDeChoque() const {
 }
 
 inline Rectangle Jugador::ObtenerZonaAtaque() const {
-    float largo = 40.0f;   // que tan lejos llega el golpe
-    if (direccionGolpe == 1) return { posicion.x - largo, posicion.y, largo, tamano };    
-    if (direccionGolpe == 2) return { posicion.x, posicion.y - largo, tamano, largo };    
-    if (direccionGolpe == 3) return { posicion.x, posicion.y + tamano, tamano, largo };   
-    return { posicion.x + tamano, posicion.y, largo, tamano };                            
+    float largo = 56.0f;
+    if (direccionGolpe == 1) return { posicion.x - largo, posicion.y, largo, tamano };           // izquierda
+    if (direccionGolpe == 2) return { posicion.x, posicion.y - largo, tamano, largo };           // arriba
+    if (direccionGolpe == 3) return { posicion.x, posicion.y + tamano, tamano, largo };          // abajo
+    return { posicion.x + tamano, posicion.y, largo, tamano };                                  // derecha (0)
 }
 
 inline bool Jugador::QuiereRecoger() const {
