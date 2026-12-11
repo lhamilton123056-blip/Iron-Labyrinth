@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include "src/items/Inventory.h"
 #include "src/items/Espada.h"
+#include "src/items/Pocion.h"
 
 // Lo que lleva el jugador: su inventario y la espada que tiene equipada.
 // (Vive aparte de Jugador para no tocar player.h; main.cpp tiene un Equipo y se lo pasa a quien lo necesite.)
@@ -73,5 +74,42 @@ public:
         if (tiempoAviso > 0.0f) {
             DrawText(aviso.c_str(), x, y + 24, 20, YELLOW);
         }
+    }
+
+    bool UsarPocion(TipoPocion tipo, Jugador& jugador) {
+        // Primero juntamos TODAS las pociones del tipo pedido (puede que tengas las 3 pociones de curacion a la vez)
+        std::vector<Item*> candidatas = inventario.BuscarTodos([tipo](const Item* it) {
+            const Pocion* p = dynamic_cast<const Pocion*>(it);
+            return p != nullptr && p->GetTipo() == tipo;
+        });
+
+        // Si no encontro ninguna, avisamos y no hacemos nada mas
+        if (candidatas.empty()) {
+            Avisar("No tienes esa pocion");
+            return false;
+        }
+
+        // De todas las candidatas, elegimos cual se va a usar.
+        // Por defecto, la primera (sirve tal cual para la de resistencia, donde no hay "tamanos" que comparar)
+        Item* elegida = candidatas[0];
+
+        // Pero si es de curacion y hay varias, buscamos la que cure MENOS
+        // (asi guardamos las grandes para cuando de verdad hagan falta, en vez de
+        // gastar sin querer la de 100 en un golpe chiquito)
+        if (tipo == TipoPocion::CURACION) {
+            for (Item* it : candidatas) {
+                const Pocion* p = dynamic_cast<const Pocion*>(it);        // la que estamos revisando
+                const Pocion* mejor = dynamic_cast<const Pocion*>(elegida); // la mejor encontrada hasta ahora
+                if (p->GetCantidadCuracion() < mejor->GetCantidadCuracion()) {
+                    elegida = it;   // encontramos una mas chica, se vuelve la nueva candidata
+                }
+            }
+        }
+
+        // Ya decidido cual, se aplica su efecto, se saca del inventario y se destruye (se consume)
+        elegida->Usar(jugador);
+        inventario.Extraer(elegida);
+        delete elegida;
+        return true;
     }
 };

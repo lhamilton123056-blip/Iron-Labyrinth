@@ -64,6 +64,17 @@ public:
         return nullptr;
     }
 
+    // Como Buscar() solo regresa la primera coincidencia, esta variante junta todas
+    // las que cumplan la condicion. Sirve para cuando hay que comparar entre varias
+    // Principalmente para saber cual es la pocion mas chica y usar esa
+    std::vector<Item*> BuscarTodos(const std::function<bool(const Item*)>& condicion) const {
+        std::vector<Item*> resultado;
+        for (Item* item : items) {
+            if (condicion(item)) resultado.push_back(item);
+        }
+        return resultado;
+    }
+
     void Extraer(Item* item) {
         for (size_t i = 0; i < items.size(); i++) {
             if (items[i] == item) { items.erase(items.begin() + i); return; }

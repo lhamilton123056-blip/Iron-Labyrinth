@@ -8,6 +8,8 @@
 #include "src/items/Cofre.h"
 #include "src/items/Espada.h"
 #include "src/items/ControlAcceso.h"
+#include "src/items/Llave.h"
+#include "src/items/Pocion.h"
 
 class ObjetosMapa {
 private:
@@ -17,6 +19,11 @@ private:
     std::vector<Item*> sueltos;
     std::vector<Cofre*> cofres;
     Texture2D iconos[3];
+    Texture2D iconoLlave;
+    Texture2D iconoPocionGrande;        // cura 100
+    Texture2D iconoPocionMediana;       // cura 50
+    Texture2D iconoPocionPequena;       // cura 25
+    Texture2D iconoPocionResistencia;   // resistencia
     Vector2 ultimoCentro;
     ControlAcceso acceso;
 
@@ -40,11 +47,36 @@ private:
 
     void DibujarIcono(const Item& item, Rectangle destino) const {
         const Espada* e = dynamic_cast<const Espada*>(&item);
-        if (e == nullptr) return;
-        int indice = (e->GetMaterial() == MaterialEspada::MADERA) ? 0 :
-                     (e->GetMaterial() == MaterialEspada::PIEDRA) ? 1 : 2;
-        Rectangle origen = { 0, 0, (float)iconos[indice].width, (float)iconos[indice].height };
-        DrawTexturePro(iconos[indice], origen, destino, {0, 0}, 0.0f, WHITE);
+        if (e != nullptr) {
+            int indice = (e->GetMaterial() == MaterialEspada::MADERA) ? 0 :
+                        (e->GetMaterial() == MaterialEspada::PIEDRA) ? 1 : 2;
+            Rectangle origen = { 0, 0, (float)iconos[indice].width, (float)iconos[indice].height };
+            DrawTexturePro(iconos[indice], origen, destino, {0, 0}, 0.0f, WHITE);
+            return;
+        }
+
+        const Llave* l = dynamic_cast<const Llave*>(&item);
+        if (l != nullptr) {
+            Rectangle origen = { 0, 0, (float)iconoLlave.width, (float)iconoLlave.height };
+            DrawTexturePro(iconoLlave, origen, destino, {0, 0}, 0.0f, WHITE);
+            return;
+        }
+
+        const Pocion* p = dynamic_cast<const Pocion*>(&item);
+        if (p != nullptr) {
+            Texture2D textura;
+            if (p->GetTipo() == TipoPocion::RESISTENCIA) {
+                textura = iconoPocionResistencia;
+            } else if (p->GetCantidadCuracion() >= 100) {
+                textura = iconoPocionGrande;
+            } else if (p->GetCantidadCuracion() >= 50) {
+                textura = iconoPocionMediana;
+            } else {
+                textura = iconoPocionPequena;
+            }
+            Rectangle origen = { 0, 0, (float)textura.width, (float)textura.height };
+            DrawTexturePro(textura, origen, destino, {0, 0}, 0.0f, WHITE);
+        }
     }
 
     static Vector2 CentroDeCasilla(Vector2 esquina) {
@@ -69,8 +101,25 @@ public:
         for (size_t i = 0; i < posiciones.size(); i++) {
             sueltos.push_back(CrearEspada((int)(i % 3), posiciones[i]));
         }
+        for (Vector2 p : nivel.Llaves()) {
+            sueltos.push_back(new Llave(100, "Llave del tesoro", p, "cofre_tesoro"));
+        }
+        int contador = 0;
+        for (Vector2 p : nivel.Pociones()) {
+            if (contador % 4 == 3) {
+                sueltos.push_back(Pocion::CrearResistencia(200 + contador, "Pocion de resistencia", p, 30.0f));
+            } else {
+                static const int cantidades[3] = {100, 50, 25};
+                static const char* nombres[3] = {"Pocion grande", "Pocion mediana", "Pocion pequena"};
+                int idx = contador % 3;
+                sueltos.push_back(Pocion::CrearCuracion(200 + contador, nombres[idx], p, cantidades[idx]));
+            }
+            contador++;
+        }
+        bool primero = true;
         for (Vector2 p : nivel.Cofres()) {
-            const std::string idCerradura = "";
+            const std::string idCerradura = primero ? "cofre_tesoro" : "";
+            primero = false;
             if (!idCerradura.empty()) acceso.RegistrarCerradura(idCerradura);
             Cofre* cofre = new Cofre(p, idCerradura);
             for (int k = 0; k < 3; k++) cofre->ColocarItemEnSlot(k, CrearEspada(k, {0, 0}));
@@ -83,11 +132,21 @@ public:
         iconos[1] = LoadTexture("assets/Items/espada_piedra.png");
         iconos[2] = LoadTexture("assets/Items/espada_hierro.png");
         for (Cofre* c : cofres) c->CargarTexturas();
+        iconoLlave = LoadTexture("assets/Items/Llave.png"); 
+        iconoPocionGrande = LoadTexture("assets/Items/Pocion_curacion_100.png");
+        iconoPocionMediana = LoadTexture("assets/Items/Pocion_curacion_50.png");
+        iconoPocionPequena = LoadTexture("assets/Items/Pocion_curacion_25.png");
+        iconoPocionResistencia = LoadTexture("assets/Items/Pocion_resistencia.png");
     }
 
     void LiberarTexturas() {
         for (int i = 0; i < 3; i++) UnloadTexture(iconos[i]);
         for (Cofre* c : cofres) c->LiberarTexturas();
+        UnloadTexture(iconoLlave);  
+        UnloadTexture(iconoPocionGrande);
+        UnloadTexture(iconoPocionMediana);
+        UnloadTexture(iconoPocionPequena);
+        UnloadTexture(iconoPocionResistencia);
     }
 
     int CantidadSueltos() const { return (int)sueltos.size(); }

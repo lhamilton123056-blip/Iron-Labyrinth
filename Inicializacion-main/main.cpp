@@ -153,6 +153,8 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
 
     equipo.Actualizar(dt);
     objetos.Actualizar(jugador, equipo);   // tecla E: recoger objetos / abrir el cofre; clic: tomar del cofre
+    if (jugador.QuiereCurarse()) equipo.UsarPocion(TipoPocion::CURACION, jugador);
+    if (jugador.QuiereResistencia()) equipo.UsarPocion(TipoPocion::RESISTENCIA, jugador);
 
     // Los enemigos piensan segun su tipo: casilla del jugador -> ruta del BFS -> caminar
     Vector2 centro = jugador.ObtenerCentro();

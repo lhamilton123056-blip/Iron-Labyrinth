@@ -17,6 +17,8 @@ private:
     int frameAtaque;
 
     bool quiereRecoger;
+    bool quiereCurarse;
+    bool quiereResistencia;
     float alcanceInteraccion;
     float xAntes;
     float yAntes;
@@ -32,6 +34,8 @@ public:
     bool EstaAtacando() const;
     Rectangle ObtenerZonaAtaque() const;
     bool QuiereRecoger() const;
+    bool QuiereCurarse() const { return quiereCurarse; }
+    bool QuiereResistencia() const { return quiereResistencia; }
     Rectangle ObtenerZonaInteraccion() const;
     void Chocar(const Nivel& nivel);
     Rectangle CajaDeChoque() const;
@@ -50,6 +54,8 @@ inline Jugador::Jugador(double x, double y, double velocidad)
     frameAtaque = 0;
 
     quiereRecoger = false;
+    quiereCurarse = false;
+    quiereResistencia = false;
     alcanceInteraccion = 20.0f;
     xAntes = (float)x;
     yAntes = (float)y;
@@ -75,6 +81,8 @@ inline void Jugador::Mover(float dt) {
     moviendose = false;
     mirandoIzquierda = false;
     quiereRecoger = IsKeyPressed(KEY_E);
+    quiereCurarse = IsKeyPressed(KEY_R);
+    quiereResistencia = IsKeyPressed(KEY_T);
 
     // Actualiza direccionGolpe con la última flecha presionada en las 4 direcciones
     if (IsKeyPressed(KEY_RIGHT)) direccionGolpe = 0;

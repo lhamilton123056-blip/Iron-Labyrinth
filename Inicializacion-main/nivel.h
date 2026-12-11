@@ -87,6 +87,8 @@ class Nivel {
         std::vector<Vector2> PuntosPatrulla() const { return Buscar('p'); }
         std::vector<Vector2> Objetos() const { return Buscar('O'); }
         std::vector<Vector2> Cofres() const { return Buscar('C'); }
+        std::vector<Vector2> Llaves() const { return Buscar('K'); }
+        std::vector<Vector2> Pociones() const { return Buscar('V'); }
 
         // true si la casilla es una pared (fuera del mapa tambien cuenta como pared)
         bool EsPared(int fila, int col) const {
