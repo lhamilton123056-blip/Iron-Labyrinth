@@ -13,18 +13,16 @@ const int TAM_CASILLA = 64;
 //   O  objeto (espada en el piso)   S  salida (meta)
 //   C  cofre
 //   R  robot (patrulla)   p  punto de patrulla del robot (en orden de lectura)
-std::map<std::string, Texture2D> texturas;
 
 class Nivel {
     private:
+    
+    
+    
+    
+        std::map<std::string, Texture2D> texturas;
 
-
-
-
-        std::vector<std::string> dibujo;
-        Texture2D piso;
-        Texture2D pared;
-        Texture2D puerta;
+        std::vector<std::vector<std::string>> dibujo;
 
         // Centro de una casilla, util para colocar personajes y objetos
         Vector2 EsquinaDe(int fila, int col) const {
@@ -33,7 +31,7 @@ class Nivel {
         }
 
         // Busca todas las casillas que tengan cierto caracter del dibujo
-        std::vector<Vector2> Buscar(char caracter) const {
+        std::vector<Vector2> Buscar(const std::string& caracter) const {
             std::vector<Vector2> encontrados;
             for (int f = 0; f < (int)dibujo.size(); f++) {
                 for (int c = 0; c < (int)dibujo[f].size(); c++) {
@@ -44,38 +42,11 @@ class Nivel {
         }
 
     public:
-        // Nivel 1. Llamar despues de InitWindow, porque carga imagenes.
-        void CargarNivel1() {
-            dibujo = {
-                "###################################################",
-                "###################################################",
-                "###################################################",
-                "###################################################",
-                "###################################################",
-                "###################################################",
-                "####################C.....E.#######################",
-                "###########################.....R......############",
-                "######################################.############",
-                "################.C..E...O...........##.############",     // sala de objetos: C = cofre, O = espadas en el piso
-                "###################################.##.############",     // la entrada a la sala esta en la columna 7
-                "############C###P....#.....O...........############",
-                "############.###.##.##.##.##..####..###############",
-                "############.###.....#.#.......##...###############",
-                "############.#####.....#####......#################",
-                "############.###....p.....E...###...###############",
-                "############.###..##.##.##......O##.################",
-                "############....R...p#.#....######........#########",
-                "#########################################.#########", 
-                "#########################################.#########",
-                "#########################################S#########",
-                "###################################################", 
-                "###################################################",
-                "###################################################"
-            };
-            piso   = LoadTexture("assets/Mapa/floor_wood_planks.png");
-            pared  = LoadTexture("assets/Mapa/wall_brick_stone_both.png");
-            puerta = LoadTexture("assets/Mapa/door_wood_window_lit.png");
-        }
+    // Nivel 1. Llamar despues de InitWindow, porque carga imagenes.
+    void CargarNivel1();
+    
+
+          
 
         // Tamano total del nivel en pixeles
         int Ancho() const { return dibujo.empty() ? 0 : (int)dibujo[0].size() * TAM_CASILLA; }
@@ -83,24 +54,30 @@ class Nivel {
 
         // Posiciones iniciales (esquina superior izquierda de la casilla, en pixeles)
         Vector2 InicioJugador() const {
-            std::vector<Vector2> p = Buscar('P');
+            std::vector<Vector2> p = Buscar("P");
             return p.empty() ? Vector2{TAM_CASILLA, TAM_CASILLA} : p[0];
         }
         Vector2 Salida() const {
-            std::vector<Vector2> s = Buscar('S');
+            std::vector<Vector2> s = Buscar("S");
             return s.empty() ? Vector2{0, 0} : s[0];
         }
-        std::vector<Vector2> Enemigos() const { return Buscar('E'); }
-        std::vector<Vector2> Robots() const { return Buscar('R'); }
-        std::vector<Vector2> PuntosPatrulla() const { return Buscar('p'); }
-        std::vector<Vector2> Objetos() const { return Buscar('O'); }
-        std::vector<Vector2> Cofres() const { return Buscar('C'); }
+        std::vector<Vector2> Enemigos() const { return Buscar("E"); }
+        std::vector<Vector2> Robots() const { return Buscar("R"); }
+        std::vector<Vector2> PuntosPatrulla() const { return Buscar("p"); }
+        std::vector<Vector2> Objetos() const { return Buscar("O"); }
+        std::vector<Vector2> Cofres() const { return Buscar("C"); }
 
         // true si la casilla es una pared (fuera del mapa tambien cuenta como pared)
         bool EsPared(int fila, int col) const {
             if (fila < 0 || fila >= (int)dibujo.size()) return true;
             if (col < 0 || col >= (int)dibujo[fila].size()) return true;
-            return dibujo[fila][col] == '#';
+            return dibujo[fila][col] == "PA1" || dibujo[fila][col] == "PA2" ||dibujo[fila][col] == "PA3" || 
+                   dibujo[fila][col] == "PA4" ||dibujo[fila][col] == "PA5" ||dibujo[fila][col] == "PA6" ||
+                   dibujo[fila][col] == "PA7" ||dibujo[fila][col] == "PA8" ||dibujo[fila][col] == "PA9" ||
+                   dibujo[fila][col] == "PA10" ||dibujo[fila][col] == "PA11" ||dibujo[fila][col] == "PA12" ||
+                   dibujo[fila][col] == "PA13" ||dibujo[fila][col] == "PA14" ||dibujo[fila][col] == "PA15" ||
+                   dibujo[fila][col] == "PA16" ||dibujo[fila][col] == "PA17" ||dibujo[fila][col] == "PA18" ||
+                   dibujo[fila][col] == "PA19";
         }
 
         // El nivel como matriz de enteros (0 = piso, 1 = pared): es el formato que usa
@@ -110,7 +87,19 @@ class Nivel {
             for (int f = 0; f < (int)dibujo.size(); f++) {
                 std::vector<int> fila;
                 for (int c = 0; c < (int)dibujo[f].size(); c++) {
-                    fila.push_back(dibujo[f][c] == '#' ? 1 : 0);
+
+                    if(dibujo[f][c]  == "PA1" || dibujo[f][c]  == "PA2"  || dibujo[f][c] == "PA3" || 
+                        dibujo[f][c] == "PA4" || dibujo[f][c]  == "PA5"  || dibujo[f][c] == "PA6" ||
+                        dibujo[f][c] == "PA7" || dibujo[f][c]  == "PA8"  || dibujo[f][c] == "PA9" ||
+                        dibujo[f][c] == "PA10" || dibujo[f][c] == "PA11" || dibujo[f][c] == "PA12" ||
+                        dibujo[f][c] == "PA13" || dibujo[f][c] == "PA14" || dibujo[f][c] == "PA15" ||
+                        dibujo[f][c] == "PA16" || dibujo[f][c] == "PA17" || dibujo[f][c] == "PA18" ||
+                        dibujo[f][c] == "PA19"){
+                        fila.push_back(1);
+                    }else{
+                        fila.push_back(0);
+                    }
+                    // fila.push_back(dibujo[f][c] == "#" ? 1 : 0);
                 }
                 matriz.push_back(fila);
             }
@@ -122,7 +111,7 @@ class Nivel {
         bool ChocaConPared(Rectangle r) const {
             for (int f = 0; f < (int)dibujo.size(); f++) {
                 for (int c = 0; c < (int)dibujo[f].size(); c++) {
-                    if (dibujo[f][c] != '#') continue;
+                    if (!EsPared(f,c)) continue;
                     Rectangle casilla = { (float)(c * TAM_CASILLA), (float)(f * TAM_CASILLA),
                                           (float)TAM_CASILLA, (float)TAM_CASILLA };
                     if (CheckCollisionRecs(r, casilla)) return true;
@@ -133,23 +122,40 @@ class Nivel {
 
         // Dibuja el nivel completo
         void Dibujar() const {
+
+
             for (int f = 0; f < (int)dibujo.size(); f++) {
                 for (int c = 0; c < (int)dibujo[f].size(); c++) {
                     Rectangle destino = { (float)(c * TAM_CASILLA), (float)(f * TAM_CASILLA),
                                           (float)TAM_CASILLA, (float)TAM_CASILLA };
-                    char ch = dibujo[f][c];
+                    std::string ch = dibujo[f][c];
 
-                    if (ch == '#') {
-                        // La pared mide 64x128: usamos solo la mitad de arriba
+                    // La pared mide 64x128: usamos solo la mitad de arriba
+
+                    if (ch == "PA1" || ch == "PA2" || ch == "PA3" || ch == "PA4" || ch == "PA5" || ch == "PA6"|| 
+                        ch == "PA7" || ch == "PA8" || ch == "PA9" || ch == "PA10" || ch == "PA11" || 
+                        ch == "PA12" || ch == "PA13" || ch == "PA14" || ch == "PA15" || ch == "PA16" || ch == "PA17" || 
+                        ch == "PA18" || ch == "PA19"){//PAREDES
                         Rectangle origen = { 0, 0, 64, 64 };
-                        DrawTexturePro(pared, origen, destino, {0, 0}, 0.0f, WHITE);
-                    } else {
-                        Rectangle origen = { 0, 0, (float)piso.width, (float)piso.height };
-                        DrawTexturePro(piso, origen, destino, {0, 0}, 0.0f, WHITE);
-
-                        if (ch == 'S') {
-                            Rectangle o = { 0, 0, (float)puerta.width, (float)puerta.height };
-                            DrawTexturePro(puerta, o, destino, {0, 0}, 0.0f, WHITE);
+                        auto pared = texturas.find(ch);
+                        if(pared != texturas.end()){
+                            Texture2D textura = pared->second; 
+                            DrawTexturePro(textura, origen, destino, {0, 0}, 0.0f, WHITE);
+                        }
+                    } else {//pisos
+                        auto piso = texturas.find(ch);
+                        if(piso != texturas.end()){
+                            Texture2D textura = piso->second;
+                            Rectangle origen = { 0, 0, (float)textura.width, (float)textura.height};
+                            DrawTexturePro(textura, origen, destino, {0, 0}, 0.0f, WHITE);
+                        }
+                        if (ch == "PU1" || ch == "PU2" || ch == "PU3" || ch == "PU4" ){//puerta
+                            auto puerta = texturas.find(ch);
+                            if(puerta != texturas.end()){
+                                Texture2D textura = puerta->second;
+                                Rectangle o = { 0, 0, (float)textura.width, (float)textura.height };
+                                DrawTexturePro(textura, o, destino, {0, 0}, 0.0f, WHITE);
+                            }
                         }
                     }
                 }
@@ -157,12 +163,9 @@ class Nivel {
         }
 
         void LiberarRecursos() {
-            UnloadTexture(piso);
-            UnloadTexture(pared);
-            UnloadTexture(puerta); 
-
             for(const auto& [id, textura] : texturas){
                 UnloadTexture(textura);
             }
+            texturas.clear();
         }
 };
