@@ -206,6 +206,7 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     jugador.DibujarBarraVida(10, 42, 30, 16, 4);
     equipo.DibujarHUD(10, 98);
     objetos.DibujarInterfaz();
+    if (equipo.InventarioAbierto()) objetos.DibujarInventario(equipo);
 }
 
 bool Boton(Rectangle area, const char* texto){

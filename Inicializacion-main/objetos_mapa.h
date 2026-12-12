@@ -165,6 +165,18 @@ public:
         }
     }
 
+    void DibujarInventario(Equipo& equipo) const {
+    const std::vector<Item*>& items = equipo.ObtenerInventario().ObtenerItems();
+    DrawText("INVENTARIO (P para cerrar)", 100, 176, 20, WHITE);
+
+    for (int i = 0; i < Cofre::TOTAL_SLOTS; i++) {
+        Rectangle casilla = { (float)(100 + (i % Cofre::COLUMNAS) * 44),
+                              (float)(200 + (i / Cofre::COLUMNAS) * 44), 40, 40 };
+        DrawRectangleRec(casilla, Color{139, 105, 64, 255});
+        if (i < (int)items.size()) DibujarIcono(*items[i], casilla);
+      }
+   }
+
     void DibujarInterfaz() {
         for (Cofre* c : cofres) {
             if (!c->InterfazEstaAbierta()) continue;

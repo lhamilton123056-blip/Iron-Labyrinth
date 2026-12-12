@@ -12,6 +12,8 @@ private:
     Espada* espada;            // la espada equipada. El dueno es el inventario; aqui solo se apunta a ella
     std::string aviso;         // mensaje corto en pantalla ("Recogiste: ...")
     float tiempoAviso;
+    bool inventarioAbierto = false;
+
 
 public:
     Equipo() : espada(nullptr), tiempoAviso(0.0f) {}
@@ -22,6 +24,7 @@ public:
 
     Inventory& ObtenerInventario() { return inventario; }
     Espada* EspadaEquipada() const { return espada; }
+    bool InventarioAbierto() const { return inventarioAbierto; }
 
     // Lo mete al inventario y, si es una espada mejor que la equipada, la equipa
     void Guardar(Item* item) {
@@ -59,6 +62,7 @@ public:
     }
 
     void Actualizar(float dt) {
+        if (IsKeyPressed(KEY_P)) inventarioAbierto = !inventarioAbierto;
         if (tiempoAviso > 0.0f) tiempoAviso -= dt;
     }
 
@@ -73,5 +77,6 @@ public:
         if (tiempoAviso > 0.0f) {
             DrawText(aviso.c_str(), x, y + 24, 20, YELLOW);
         }
+        
     }
 };
