@@ -29,6 +29,76 @@ void DibujarPausa(EstadoJuego &estado);
 //########################################################################
 // ##################################     MAIN     ################################# 
 int main(){
+
+    //Puertas
+    texturas["PU1"] = LoadTexture("assets/Mapa/door_metal_gate_lock.png");
+    texturas["PU2"] = LoadTexture("assets/Mapa/door_wood_handle.png");
+    texturas["PU3"] = LoadTexture("assets/Mapa/door_wood_window_lit.png");
+    texturas["PU4"] = LoadTexture("assets/Mapa/door_wood_window.png");
+
+
+    //Pisos
+
+    texturas["PI1"] = LoadTexture("assets/Mapa/floor_ground_dirt.png");
+    texturas["PI2"] = LoadTexture("assets/Mapa/floor_ground_grass.png");
+    texturas["PI3"] = LoadTexture("assets/Mapa/floor_ground_sand.png");
+    texturas["PI4"] = LoadTexture("assets/Mapa/floor_stone_grate.png");
+    texturas["PI5"] = LoadTexture("assets/Mapa/floor_stone_pattern_depth.png");
+    texturas["PI6"] = LoadTexture("assets/Mapa/floor_stone_pattern_small_depth.png");
+    texturas["PI7"] = LoadTexture("assets/Mapa/floor_stone_pattern_small.png");
+    texturas["PI8"] = LoadTexture("assets/Mapa/floor_stone_pattern.png");
+//##############
+    texturas["PI9"] = LoadTexture("assets/Mapa/floor_stone_sand_grate.png");
+    texturas["PI10"] = LoadTexture("assets/Mapa/floor_stone_sand_random_depth.png");
+    texturas["PI11"] = LoadTexture("assets/Mapa/floor_stone_sand_random.png");
+    texturas["PI12"] = LoadTexture("assets/Mapa/floor_stone_sand_trimsheet.png");
+//##############
+    texturas["PI13"] = LoadTexture("assets/Mapa/floor_stone_trimsheet.png");
+    texturas["PI14"] = LoadTexture("assets/Mapa/floor_stone.png");
+    texturas["PI15"] = LoadTexture("assets/Mapa/floor_tiles_blue_large.png");
+    texturas["PI16"] = LoadTexture("assets/Mapa/floor_tiles_blue_small_damaged.png");
+    texturas["PI17"] = LoadTexture("assets/Mapa/floor_tiles_blue_small.png");
+//##############
+    texturas["PI18"] = LoadTexture("assets/Mapa/floor_tiles_sand_large.png");
+    texturas["PI19"] = LoadTexture("assets/Mapa/floor_tiles_sand_small_damaged.png");
+    texturas["PI20"] = LoadTexture("assets/Mapa/floor_tiles_sand_small.png");
+    texturas["PI21"] = LoadTexture("assets/Mapa/floor_tiles_tan_large.png");
+    texturas["PI22"] = LoadTexture("assets/Mapa/floor_tiles_tan_small_damaged.png");
+    texturas["PI23"] = LoadTexture("assets/Mapa/floor_tiles_tan_small.png");
+//##############
+    texturas["PI24"] = LoadTexture("assets/Mapa/floor_wood_planks_damaged.png");
+    texturas["PI25"] = LoadTexture("assets/Mapa/floor_wood_planks_depth.png");
+    texturas["PI26"] = LoadTexture("assets/Mapa/floor_wood_planks_wide_damaged.png");
+    texturas["PI27"] = LoadTexture("assets/Mapa/floor_wood_planks_wide_depth.png");
+    texturas["PI28"] = LoadTexture("assets/Mapa/floor_wood_planks_wide.png");
+    texturas["PI29"] = LoadTexture("assets/Mapa/floor_wood_planks.png");
+
+
+    //Paredes
+    texturas["PA1"] = LoadTexture("assets/Mapa/wall_brick_sand_center_banner.png");
+    texturas["PA2"] = LoadTexture("assets/Mapa/wall_brick_sand_center_depth.png");
+    texturas["PA3"] = LoadTexture("assets/Mapa/wall_brick_sand_center.png");
+    texturas["PA4"] = LoadTexture("assets/Mapa/wall_brick_small_sand_depth.png");
+    texturas["PA5"] = LoadTexture("assets/Mapa/wall_brick_small_sand.png");
+//##############
+    texturas["PA6"] = LoadTexture("assets/Mapa/wall_brick_small_stone_depth.png");
+    texturas["PA7"] = LoadTexture("assets/Mapa/wall_brick_small_stone.png");
+    texturas["PA8"] = LoadTexture("assets/Mapa/wall_brick_stone_center_banner.png");
+    texturas["PA9"] = LoadTexture("assets/Mapa/wall_brick_stone_center_depth.png");
+    texturas["PA10"] = LoadTexture("assets/Mapa/wall_brick_stone_center.png");
+//##############
+    texturas["PA11"] = LoadTexture("assets/Mapa/wall_stone_depth.png");
+    texturas["PA12"] = LoadTexture("assets/Mapa/wall_stone.png");
+    texturas["PA13"] = LoadTexture("assets/Mapa/wall_wood_trimsheet.png");
+//##############
+    texturas["PA14"] = LoadTexture("assets/Mapa/wall_timber_structure_cross.png");
+    texturas["PA15"] = LoadTexture("assets/Mapa/wall_timber_structure_diagonal.png");
+    texturas["PA16"] = LoadTexture("assets/Mapa/wall_timber_structure_horizontal.png");
+    texturas["PA17"] = LoadTexture("assets/Mapa/wall_timber_structure_vertical.png");
+    texturas["PA18"] = LoadTexture("assets/Mapa/wall_timber_structure.png");
+    texturas["PA19"] = LoadTexture("assets/Mapa/wall_timber.png");
+
+
     EstadoJuego estadoActual = MENU;
     
     std::string titulo = "Iron-Labyrinth";// titulo de la ventana
@@ -136,6 +206,7 @@ int main(){
     nivel.LiberarRecursos();// liberamos las texturas del nivel
     objetos.LiberarTexturas();// liberamos las imagenes de las espadas y del cofre
     jugador.LiberarRecursos();// liberamos las texturas del jugador
+   
     for(Enemigo *e : enemigos){
         e->LiberarRecursos();// liberamos las texturas de los enemigos
         delete e;            // y los destruimos (los creamos con new)

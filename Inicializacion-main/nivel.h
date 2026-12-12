@@ -2,6 +2,7 @@
 #include <raylib.h>
 #include <string>
 #include <vector>
+#include <map>
 
 // Tamano de cada casilla del mapa en pixeles (los tiles miden 64x64)
 const int TAM_CASILLA = 64;
@@ -12,8 +13,14 @@ const int TAM_CASILLA = 64;
 //   O  objeto (espada en el piso)   S  salida (meta)
 //   C  cofre
 //   R  robot (patrulla)   p  punto de patrulla del robot (en orden de lectura)
+std::map<std::string, Texture2D> texturas;
+
 class Nivel {
     private:
+
+
+
+
         std::vector<std::string> dibujo;
         Texture2D piso;
         Texture2D pared;
@@ -21,7 +28,8 @@ class Nivel {
 
         // Centro de una casilla, util para colocar personajes y objetos
         Vector2 EsquinaDe(int fila, int col) const {
-            return { (float)(col * TAM_CASILLA), (float)(fila * TAM_CASILLA) };
+            return { (float)(col * TAM_CASILLA), 
+                     (float)(fila * TAM_CASILLA) };
         }
 
         // Busca todas las casillas que tengan cierto caracter del dibujo
@@ -55,7 +63,7 @@ class Nivel {
                 "############.###.....#.#.......##...###############",
                 "############.#####.....#####......#################",
                 "############.###....p.....E...###...###############",
-                "############.###.q##.##.##......O##.################",
+                "############.###..##.##.##......O##.################",
                 "############....R...p#.#....######........#########",
                 "#########################################.#########", 
                 "#########################################.#########",
@@ -97,7 +105,7 @@ class Nivel {
 
         // El nivel como matriz de enteros (0 = piso, 1 = pared): es el formato que usa
         // BuscarRutaBFS (el tipo Mapa de bfs.h).
-        std::vector<std::vector<int>> ComoMatriz() const {
+        std::vector<std::vector<int>> ComoMatriz() const { // GRAFOOO 
             std::vector<std::vector<int>> matriz;
             for (int f = 0; f < (int)dibujo.size(); f++) {
                 std::vector<int> fila;
@@ -151,6 +159,10 @@ class Nivel {
         void LiberarRecursos() {
             UnloadTexture(piso);
             UnloadTexture(pared);
-            UnloadTexture(puerta);
+            UnloadTexture(puerta); 
+
+            for(const auto& [id, textura] : texturas){
+                UnloadTexture(textura);
+            }
         }
 };
