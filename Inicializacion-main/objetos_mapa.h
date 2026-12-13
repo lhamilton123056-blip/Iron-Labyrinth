@@ -106,8 +106,8 @@ public:
         
         int indiceLlave = 0;
         for (Vector2 p : nivel.Llaves()) {
-            std::string id = (indiceLlave == 0) ? "cofre_tesoro" : "puerta_norte";
-            std::string nombre = (indiceLlave == 0) ? "Llave del tesoro" : "Llave de la puerta";
+            std::string id = "puerta_" + std::to_string(indiceLlave + 1);
+            std::string nombre = "Llave " + std::to_string(indiceLlave + 1);
             sueltos.push_back(new Llave(100 + indiceLlave, nombre, p, id));
             indiceLlave++;
         }
@@ -125,10 +125,8 @@ public:
             contador++;
         }
 
-        bool primero = true;
         for (Vector2 p : nivel.Cofres()) {
-            const std::string idCerradura = primero ? "cofre_tesoro" : "";
-            primero = false;
+            const std::string idCerradura = "";   // cofres sin llave
             if (!idCerradura.empty()) acceso.RegistrarCerradura(idCerradura);
             Cofre* cofre = new Cofre(p, idCerradura);
             for (int k = 0; k < 3; k++) cofre->ColocarItemEnSlot(k, CrearEspada(k, {0, 0}));

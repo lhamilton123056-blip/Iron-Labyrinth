@@ -9,7 +9,8 @@ class Puerta {
 private:
     Vector2 posicion;          // esquina superior izquierda de la casilla
     std::string idCerradura;   // a que llave le corresponde
-    float radio = 48.0f;       // que tan cerca debe estar el jugador para intentar abrirla
+    float radio = 72.0f;       // que tan cerca debe estar el jugador para intentar abrirla
+                               // 72 para que se puea abrir desde arriba
 
 public:
     Puerta(Vector2 posicion, const std::string& idCerradura)

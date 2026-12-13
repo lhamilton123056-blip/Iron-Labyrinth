@@ -9,6 +9,7 @@
 #include "equipo.h"         // inventario del jugador y su espada equipada
 #include "objetos_mapa.h"  // espadas en el piso y cofre (clases de Chris en src/items)
 #include "conversion.h"   // de pixeles a casillas del mapa
+#include "Objetivos.h"
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
 enum EstadoJuego{
@@ -16,7 +17,8 @@ enum EstadoJuego{
     JUGANDO,
     PAUSA,
     DERROTA, 
-    SALIDA
+    SALIDA,
+    VICTORIA
 };
 
 
@@ -122,6 +124,12 @@ int main(){
                     estadoActual = JUGANDO;
                 }
             break;
+            case VICTORIA:
+                BeginDrawing();
+                ClearBackground(BLACK);
+                DrawText("GANASTE!", GetScreenWidth() / 2 - 100, 150, 40, GREEN);
+                if(Boton({GetScreenWidth() / 2.0f - 100, 260, 200, 40}, "SALIR")) estadoActual = SALIDA;
+            break;
             case PAUSA:   
                 DibujarPausa(estadoActual);
                 break;
@@ -193,6 +201,25 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     }
 
     jugador.Dibujar();
+    int llaves = 0, derrotados = 0;
+    for(Item* item : equipo.ObtenerInventario().ObtenerItems()){
+        if(dynamic_cast<Llave*>(item) != nullptr) llaves++;
+    }
+    for(Enemigo *e : enemigos){
+        if(!e->EstaVivo()) derrotados++;
+    }
+    Objetivos objetivos;
+    objetivos.Actualizar(llaves, derrotados);
+
+    Vector2 s = nivel.Salida();
+    if(s.x > 0){   // solo si el mapa tiene una "S"
+        Rectangle salida = { s.x, s.y, (float)TAM_CASILLA, (float)TAM_CASILLA };
+        DrawRectangleRec(salida, objetivos.SalidaAbierta() ? GREEN : MAROON);
+        DrawText("SALIDA", (int)s.x + 4, (int)s.y + 24, 16, WHITE);
+        if(objetivos.SalidaAbierta() && CheckCollisionRecs(salida, jugador.ObtenerHitbox())){
+            estadoActual = VICTORIA;
+        }
+    }
 
     // La zona de ataque también usa coordenadas del mundo
     if(jugador.EstaAtacando()){
@@ -212,6 +239,7 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     jugador.DibujarBarraVida(10, 42, 30, 16, 4);
     equipo.DibujarHUD(10, 98);
     objetos.DibujarInterfaz();
+    objetivos.Dibujar(GetScreenWidth() - 240, 60);
     if (equipo.InventarioAbierto()) objetos.DibujarInventario(equipo);
 }
 
@@ -441,6 +469,11 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(24, 7, "E");
     ColocarEntidad(7, 6, "C");
     ColocarEntidad(24, 8, "C");
+    /* Para probar las llaves, puertas y objetivos
+    ColocarEntidad(3, 1, "K");
+    ColocarEntidad(5, 1, "PB1");
+    ColocarEntidad(5, 2, "PB1");
+    ColocarEntidad(1, 2, "S"); */
 
     //Habitación 2
     ColocarEntidad(30, 2, "O");
