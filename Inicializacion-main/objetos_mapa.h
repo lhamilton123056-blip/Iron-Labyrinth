@@ -10,6 +10,7 @@
 #include "src/items/ControlAcceso.h"
 #include "src/items/Llave.h"
 #include "src/items/Pocion.h"
+#include "Puerta.h"
 
 class ObjetosMapa {
 private:
@@ -18,6 +19,7 @@ private:
 
     std::vector<Item*> sueltos;
     std::vector<Cofre*> cofres;
+    std::vector<Puerta> puertas;
     Texture2D iconos[3];
     Texture2D iconoLlave;
     Texture2D iconoPocionGrande;        // cura 100
@@ -101,9 +103,15 @@ public:
         for (size_t i = 0; i < posiciones.size(); i++) {
             sueltos.push_back(CrearEspada((int)(i % 3), posiciones[i]));
         }
+        
+        int indiceLlave = 0;
         for (Vector2 p : nivel.Llaves()) {
-            sueltos.push_back(new Llave(100, "Llave del tesoro", p, "cofre_tesoro"));
+            std::string id = (indiceLlave == 0) ? "cofre_tesoro" : "puerta_norte";
+            std::string nombre = (indiceLlave == 0) ? "Llave del tesoro" : "Llave de la puerta";
+            sueltos.push_back(new Llave(100 + indiceLlave, nombre, p, id));
+            indiceLlave++;
         }
+
         int contador = 0;
         for (Vector2 p : nivel.Pociones()) {
             if (contador % 4 == 3) {
@@ -116,6 +124,7 @@ public:
             }
             contador++;
         }
+
         bool primero = true;
         for (Vector2 p : nivel.Cofres()) {
             const std::string idCerradura = primero ? "cofre_tesoro" : "";
@@ -124,6 +133,15 @@ public:
             Cofre* cofre = new Cofre(p, idCerradura);
             for (int k = 0; k < 3; k++) cofre->ColocarItemEnSlot(k, CrearEspada(k, {0, 0}));
             cofres.push_back(cofre);
+        }
+
+        for (int i = 1; i <= 9; i++) {
+            std::string token = "PB" + std::to_string(i);
+            for (Vector2 p : nivel.BuscarPuerta(token)) {
+                std::string id = "puerta_" + std::to_string(i);
+                acceso.RegistrarCerradura(id);
+                puertas.push_back(Puerta(p, id));
+            }
         }
     }
 
@@ -153,6 +171,15 @@ public:
     int CantidadCofres() const { return (int)cofres.size(); }
     Cofre* ObtenerCofre(int i) const { return cofres[i]; }
     ControlAcceso& ObtenerAcceso() { return acceso; }
+    bool ChocaConPuertaBloqueada(Rectangle r) const {
+        for (const Puerta& puerta : puertas) {
+            if (acceso.EstaBloqueada(puerta.GetIdCerradura()) &&
+                CheckCollisionRecs(r, puerta.ObtenerHitbox())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     void Actualizar(const Jugador& jugador, Equipo& equipo) {
         ultimoCentro = jugador.ObtenerCentro();
@@ -162,16 +189,33 @@ public:
         }
 
         if (jugador.QuiereRecoger()) {
+            // Buscamos si hay alguna puerta todavia bloqueada justo al lado del jugador, revisamos EstaBloqueada()  para no detenernos
+            // en una puerta que ya se abrio antes (asi no vuelve a pedir llave ni interrumpe el resto del if).
+            Puerta* puertaCercana = nullptr;
+            for (Puerta& puerta : puertas) {
+                if (acceso.EstaBloqueada(puerta.GetIdCerradura()) && puerta.EstaCerca(ultimoCentro)) {
+                    puertaCercana = &puerta;
+                }
+            }
+
             Cofre* cercano = nullptr;
             for (Cofre* c : cofres) {
                 if (c->EstaCerca(ultimoCentro)) cercano = c;
             }
 
-            if (cercano != nullptr) {
+            // Prioridad al presionar E: primero puerta, despues cofre y si no hay ninguna de las dos se intenta recoger algo suelto del piso
+            // asi, si el jugador esta parado entre una puerta y un cofre a la vez, la puerta gana y no se confunden las dos acciones.
+            if (puertaCercana != nullptr) {
+                if (!acceso.Desbloquear(puertaCercana->GetIdCerradura(), equipo.ObtenerInventario())) {
+                    equipo.Avisar("Puerta cerrada: falta la llave");
+                } else {
+                    equipo.Avisar("Puerta abierta");
+                }
+            } else if (cercano != nullptr) {
                 if (cercano->InterfazEstaAbierta()) {
                     cercano->CerrarInterfaz();
                 } else if (cercano->EstaBloqueado() &&
-                           !acceso.Desbloquear(cercano->GetIdCerradura(), equipo.ObtenerInventario())) {
+                        !acceso.Desbloquear(cercano->GetIdCerradura(), equipo.ObtenerInventario())) {
                     equipo.Avisar("Cofre cerrado: falta la llave");
                 } else {
                     cercano->AbrirInterfaz();

@@ -28,6 +28,7 @@ protected:
     float duracionInmunidad;
     float multiplicadorDano;
     float tiempoResistencia;
+    float danoAcumulado;
     Vector2 posicionInicial;   // cuanto dura la inmunidad tras recibir un golpe
 
     // Los hijos la llaman en su Mover() para que la inmunidad se vaya acabando
@@ -74,6 +75,7 @@ public:
         duracionInmunidad = 0.5f;
         multiplicadorDano = 1.0f;
         tiempoResistencia = 0.0f;
+        danoAcumulado = 0.0f;
     }
     virtual ~Personaje() {}
 
@@ -115,8 +117,9 @@ public:
     // varios cuadros) no lo mata de una vez. Si la vida llega a 0, muere.
     virtual void RecibirDano(int cantidad) {
         if (!vivo || tiempoInmune > 0.0f) return;
-        int danoReal = (int)(cantidad * multiplicadorDano);
-        if (danoReal < 1) danoReal = 1;
+        danoAcumulado += cantidad * multiplicadorDano;
+        int danoReal = (int)danoAcumulado;
+        danoAcumulado -= danoReal;
         vida -= danoReal;
         tiempoInmune = duracionInmunidad;
         if (vida <= 0) {
@@ -168,6 +171,7 @@ public:
     tiempoInmune = 0.0f;
     multiplicadorDano = 1.0f;
     tiempoResistencia = 0.0f;
+    danoAcumulado = 0.0f;
     moviendose = false;
 }
     bool EstaInmune() const { return tiempoInmune > 0.0f; }   // acaba de recibir un golpe

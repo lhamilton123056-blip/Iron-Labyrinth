@@ -38,6 +38,10 @@ public:
     bool QuiereResistencia() const { return quiereResistencia; }
     Rectangle ObtenerZonaInteraccion() const;
     void Chocar(const Nivel& nivel);
+    void DeshacerMovimiento() {
+        posicion.x = xAntes;
+        posicion.y = yAntes;
+    }
     Rectangle CajaDeChoque() const;
 };
 

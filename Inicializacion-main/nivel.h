@@ -69,6 +69,9 @@ class Nivel {
         std::vector<Vector2> Cofres() const { return Buscar("C"); }
         std::vector<Vector2> Llaves() const { return Buscar("K"); }
         std::vector<Vector2> Pociones() const { return Buscar("V"); }
+        // Como Cofres()/Llaves() buscan siempre el mismo texto fijo, pero las puertas
+        // cambian de numero ("PB1", "PB2"...), este metodo deja elegir cual buscar.
+        std::vector<Vector2> BuscarPuerta(const std::string& token) const { return Buscar(token); }
 
         // true si la casilla es una pared (fuera del mapa tambien cuenta como pared)
         bool EsPared(int fila, int col) const {
@@ -152,8 +155,8 @@ class Nivel {
                             Rectangle origen = { 0, 0, (float)textura.width, (float)textura.height};
                             DrawTexturePro(textura, origen, destino, {0, 0}, 0.0f, WHITE);
                         }
-                        if (ch == "PU1" || ch == "PU2" || ch == "PU3" || ch == "PU4" ){//puerta
-                            auto puerta = texturas.find(ch);
+                        if (ch == "PU1" || ch == "PU2" || ch == "PU3" || ch == "PU4" || ch.substr(0, 2) == "PB"){//puerta
+                            auto puerta = texturas.find((ch.substr(0, 2) == "PB") ? "PU1" : ch);
                             if(puerta != texturas.end()){
                                 Texture2D textura = puerta->second;
                                 Rectangle o = { 0, 0, (float)textura.width, (float)textura.height };

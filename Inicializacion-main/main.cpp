@@ -149,6 +149,9 @@ int main(){
 void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara){
     jugador.Mover(dt);
     jugador.Chocar(nivel);
+    if (objetos.ChocaConPuertaBloqueada(jugador.CajaDeChoque())) {
+        jugador.DeshacerMovimiento();
+    }
     jugador.ActualizarAnimacion(dt);
     camara.target = jugador.ObtenerCentro();
 
