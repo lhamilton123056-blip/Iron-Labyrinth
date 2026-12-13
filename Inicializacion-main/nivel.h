@@ -23,6 +23,7 @@ class Nivel {
         std::map<std::string, Texture2D> texturas;
 
         std::vector<std::vector<std::string>> dibujo;
+        std::map<std::pair<int,int>, std::string> entidades;
 
         // Centro de una casilla, util para colocar personajes y objetos
         Vector2 EsquinaDe(int fila, int col) const {
@@ -31,11 +32,11 @@ class Nivel {
         }
 
         // Busca todas las casillas que tengan cierto caracter del dibujo
-        std::vector<Vector2> Buscar(const std::string& caracter) const {
+        std::vector<Vector2> Buscar(const std::string& caracter) const{
             std::vector<Vector2> encontrados;
-            for (int f = 0; f < (int)dibujo.size(); f++) {
-                for (int c = 0; c < (int)dibujo[f].size(); c++) {
-                    if (dibujo[f][c] == caracter) encontrados.push_back(EsquinaDe(f, c));
+            for (const auto& [pos, tipo] : entidades){
+                if (tipo == caracter){
+                    encontrados.push_back(EsquinaDe(pos.first, pos.second));
                 }
             }
             return encontrados;
@@ -44,6 +45,18 @@ class Nivel {
     public:
     // Nivel 1. Llamar despues de InitWindow, porque carga imagenes.
     void CargarNivel1();
+    bool ColocarEntidad(int fila, int col, const std::string& entidad){
+        if (fila <  0 || fila  >= (int)dibujo.size())
+            return false;
+        if (col <  0 || col >= (int)dibujo[fila].size())
+            return false;
+        if (dibujo[fila][col].rfind("PI", 0)  != 0)
+            return false;
+        if (entidades.count({fila, col}) > 0)
+            return false;
+        entidades[{fila, col}]  = entidad;
+        return true;
+    }
     
 
           
