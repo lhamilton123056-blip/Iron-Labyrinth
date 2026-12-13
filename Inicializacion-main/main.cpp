@@ -10,6 +10,7 @@
 #include "objetos_mapa.h"  // espadas en el piso y cofre (clases de Chris en src/items)
 #include "conversion.h"   // de pixeles a casillas del mapa
 #include "ayuda.h"
+#include "record.h"
 #include "Objetivos.h"
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
@@ -31,6 +32,9 @@ bool DibujarDerrota(EstadoJuego &estado);
 void DibujarPausa(EstadoJuego &estado);
 //########################################################################
 // ##################################     MAIN     ################################# 
+int puntos = 0;
+int record = 0;
+ArchivoRecord archivoRecord;
 int main(){
     EstadoJuego estadoActual = MENU;
     
@@ -97,6 +101,7 @@ int main(){
     objetos.Crear(nivel);
     objetos.CargarTexturas();
     Equipo equipo;   // inventario del jugador y la espada que tiene equipada
+    record = archivoRecord.leer();
 
     while (!WindowShouldClose() && estadoActual != SALIDA){//Mientras que la ventana no se cierre y no se pulse SALIR
         float dt = GetFrameTime();// obtiene el tiempo de cada frame, 
@@ -119,6 +124,7 @@ int main(){
             case DERROTA:
                 if(DibujarDerrota(estadoActual)){ 
                     jugador.Reiniciar();
+                    puntos = 0;
                     for(Enemigo *e : enemigos){
                         e->Reiniciar();
                     }
@@ -180,6 +186,13 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
         // Solo cuenta si el enemigo no esta inmune, para no gastar la espada en golpes que no hacen nada.
         if(jugador.EstaAtacando() && !e->EstaInmune() && CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e->ObtenerHitbox())){
             e->RecibirDano(equipo.Golpear());
+            if (!e->EstaVivo()) {
+            puntos += 100;
+         if (puntos > record) {
+         record = puntos;
+         archivoRecord.guardar(record);
+              }
+          }
         }
 
         e->Pensar(mapa, casillaJugador);   // zombie: persigue. robot: patrulla (y persigue si te ve)
@@ -238,6 +251,7 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
             10, 70, 20, YELLOW);
 
     DrawFPS(10, 10);
+    DrawText(TextFormat("Puntos: %d  Record: %d", puntos, record), 200, 10, 20, WHITE);
     jugador.DibujarBarraVida(10, 42, 30, 16, 4);
     equipo.DibujarHUD(10, 98);
     objetos.DibujarInterfaz();
