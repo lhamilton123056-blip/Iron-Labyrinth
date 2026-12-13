@@ -9,6 +9,7 @@
 #include "equipo.h"         // inventario del jugador y su espada equipada
 #include "objetos_mapa.h"  // espadas en el piso y cofre (clases de Chris en src/items)
 #include "conversion.h"   // de pixeles a casillas del mapa
+#include "ayuda.h"
 #include "Objetivos.h"
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
@@ -185,6 +186,7 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
         e->Mover(dt);
         e->ActualizarAnimacion(dt);
         e->Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
+        
     }
 
     BeginDrawing();
@@ -241,6 +243,16 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     objetos.DibujarInterfaz();
     objetivos.Dibujar(GetScreenWidth() - 240, 60);
     if (equipo.InventarioAbierto()) objetos.DibujarInventario(equipo);
+   static bool verAyuda = false;
+   static ArchivoAyuda archivoAyuda;
+   static std::string ayuda = archivoAyuda.leer();
+
+   if (IsKeyPressed(KEY_H)) verAyuda = !verAyuda;
+
+   if (verAyuda) {
+     DrawRectangle(100, 80, 700, 320, BLACK);
+     DrawText(ayuda.c_str(), 120, 100, 20, WHITE);
+    }
 }
 
 bool Boton(Rectangle area, const char* texto){
