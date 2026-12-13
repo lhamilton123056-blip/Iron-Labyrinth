@@ -425,6 +425,19 @@ void Nivel::CargarNivel1(){
         {"PA4","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PI11","PA5" ,"PI11","PI11","PI11","PI11","PA13","PA13","PA13","PA13","PI11","PI11","PI11","PI11","PI11","PI11","PI11","PI11","PI11","PI11","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PI11","PI11","PI11","PI11","PI11","PA4"                                                                  ,"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",                                               "PA9","PI29","PA9","PA9","PA9","PA9"    ,"PI29","PI29","PI29","PI29","PI29","PI29","PA9","PI29","PI29","PI29","PI29","PA9","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29", "PA9"},
         {"PA4","PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA4" ,"PA5" ,"PA5" ,"PA4" ,"PA5" ,"PA4" ,"PA5" ,"PA5" ,"PA5" ,"PA5" ,"PA4","PA4","PA4"                                                                                                                  ,"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","", "PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PI29","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9","PA9",                                 "PA9"} 
     };
-    ColocarEntidad(1, 2, "P");
+
+    //Habitación 1
+    ColocarEntidad(1, 1, "P");
+    ColocarEntidad(2, 20, "O");
+    ColocarEntidad(9, 2, "O");
+    ColocarEntidad(21, 4, "E");
+    ColocarEntidad(8, 8, "E");
+    ColocarEntidad(24, 7, "E");
+    ColocarEntidad(7, 6, "C");
+    ColocarEntidad(24, 8, "C");
+
+
+
+
 
 }
