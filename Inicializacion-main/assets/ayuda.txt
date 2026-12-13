@@ -1,0 +1,9 @@
+AYUDA (H para cerrar)
+
+Flechas: moverte
+Q: correr
+W: atacar
+E: recoger o abrir
+P: inventario
+R: curacion 
+T: resistencia
