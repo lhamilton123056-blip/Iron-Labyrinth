@@ -400,7 +400,7 @@ void Nivel::CargarNivel1(){
         {"PA10","PI7"  ,"PI7" ,"PA10","PI6" ,"PI6","PI7","PA10","PA10","PA10","PA10","PI6","PI7","PI6","PA10","PA10","PA10","PA10","PI7","PI7","PI7","PI6","PI7","PI6"          ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PA10","PI27","PA10","PA10","PI27","PI27","PI27","PI27","PA10","PI27","PI27","PI27","PA10","PI27","PI27","PA10","PI27","PI27","PA10","PA10","PA10","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI7"  ,"PI6" ,"PA10","PI6" ,"PI6","PA10","PI29","PI29","PI29","PI29","PA10","PI7","PA10","PI29","PI29","PI29","PI29","PA10","PI7","PI7","PI7","PI6","PI7"      ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PA10","PI27","PI27","PA10","PA10","PI27","PI27","PI27","PA10","PI27","PI27","PI27","PA10","PI27","PI27","PA10","PI27","PI27","PI27","PA10","PA10","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI7"  ,"PI6" ,"PA10","PI6" ,"PA10","PI29","PI29","PI29","PI29","PI29","PI29","PA10","PI29","PI29","PI29","PI29","PI29","PI29","PI6","PI7","PI7","PI6","PI7"    ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PA10","PI27","PI27","PI27","PA10","PA10","PI27","PI27","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PA10","PI27","PI27","PI27","PI27","PA10","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PA16"        ,"PA16"},
-        {"PA10","PI7"  ,"PI7" ,"PA10","PI6" ,"PA10","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PA10","PI7","PI7","PI7","PI6"   ,"PA10","","","","","","","","","","","","","",""                                                                                        ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
+        {"PA10","PI7"  ,"PI7" ,"PA10","PI6" ,"PA10","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PA10","PI7","PI7","PI7","PI6"   ,"PA10","","","","","","","","","","","","","",""                                                                                        ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27"  ,"PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI6"  ,"PI7" ,"PA10","PI6" ,"PA10","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PA10","PI6","PI6","PI7","PI6"   ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI6"  ,"PA10","PA10","PI7" ,"PA10","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PA10","PI7","PI7","PI7","PI6"   ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI6"  ,"PA10","PI7" ,"PI6" ,"PI7","PA10", "PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PI29","PA10","PI7","PI6","PI7","PI6","PI6"    ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA10","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16", "PA19","PA19","PA19","PA19","PA19","PA19","PA19","PA19","PA19","PA19","PA19","PA19","PA19"    ,"PA16","PI27","PI27","PI27","PI27","PI27","PA10","PA10","PA10","PA10","PI27","PI27","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PA16","PI3"        ,"PA16"},
@@ -414,7 +414,7 @@ void Nivel::CargarNivel1(){
         {"PA10","PI6"  ,"PA10","PA10","PI6" ,"PA10","PI6","PI7","PI6","PA10","PI7","PI6","PI6","PI7","PI6","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI7","PI7"         ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PA10","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI6"  ,"PI7" ,"PI6" ,"PI6" ,"PA10","PI7","PI7","PI7","PA10","PI6","PI7","PI7","PI7","PI7","PA10","PI6","PI7","PI7","PI7","PI7","PI6","PI6","PI7"               ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PA10","PA10","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
         {"PA10","PI6"  ,"PI7" ,"PI6" ,"PI6" ,"PA10","PI7","PI7","PI7","PA10","PI6","PI7","PI6","PI6","PI7","PA10","PI6","PI7","PI6","PA10","PI6","PI7","PI7","PI7"              ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PI27","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PI3"        ,"PA16"},
-        {"PA10","PA10" ,"PA10","PA10","PA10","PA10","PI6","PI7","PI6","PA10","PI7","PI7","PI6","PI6","PI7","PA10","PI6","PI7","PI6","PA10","PI6","PI7","PI7","PI7"              ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PA16"        ,"PA16"},
+        {"PA10","PA10" ,"PA10","PA10","PA10","PA10","PI6","PI7","PI6","PA10","PI7","PI7","PI6","PI6","PI7","PA10","PI6","PI7","PI6","PA10","PI6","PI7","PI7","PI7"              ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27#","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PA16","","","","",""                    ,"PA16","PI3","PA16","PI3","PA16","PI3","PA16","PI3","PA16"        ,"PA16"},
         {"PA10","PI6"  ,"PI7" ,"PI7" ,"PI6" ,"PI7","PI7","PI6","PI6","PA10","PI6","PI7","PI6","PI6","PI7","PA10","PI6","PI7","PI6","PA10","PI6","PI6","PI6","PI7"               ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA16","","","","","","","","","","","","",""                                                         ,"PA16","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PI27","PI27","PA16","","","","",""                    ,"PA16","PI3","PI3" ,"PI3","PA16","PI3","PI3","PI3","PI3"        ,"PA16"},
         {"PA10","PI6"  ,"PI7" ,"PI6" ,"PI7" ,"PI7","PI7","PI6","PI6","PA10","PI6","PI6","PI7","PI7","PI7","PI7","PI7","PI6","PI6","PA10","PI7","PI7","PI7","PI7"                ,"PA10","","","","","","","","","","","","","",""                                                                                          ,"PA16","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PI27","PA19","","","","","","","","","","","","",""                                                         ,"PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","PA16","","","","",""                    ,"PA16","PA19","PA19","PA19","PA19","PA19","PA19","PA19","PI16"  ,"PA16"},  
       {"PA10","PI6"  ,"PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10" ,"PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10","PA10",                         "PA13","PA13","PA13","PA13","PA13","PA13","PA13","PI27","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13","PA13",        "PA13","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","PA3","PI16","PI16","PI16","PI16","PI16","PI16","PI16","PI17","PA3","",""},
@@ -487,7 +487,7 @@ void Nivel::CargarNivel1(){
     };
 
     //Habitación 1
-    ColocarEntidad(35, 40, "P");
+    ColocarEntidad(22, 41, "P");
     ColocarEntidad(2, 20, "O");
     ColocarEntidad(9, 2, "O");
     ColocarEntidad(21, 4, "E");
@@ -495,13 +495,13 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(24, 7, "E");
     ColocarEntidad(7, 6, "C");
     ColocarEntidad(24, 8, "C");
-    /* Para probar las llaves, puertas y objetivos
-    ColocarEntidad(3, 1, "K");
-    ColocarEntidad(5, 1, "PB1");
-    ColocarEntidad(5, 2, "PB1");
-    ColocarEntidad(1, 2, "S"); */
+    // /* Para probar las llaves, puertas y objetivos
+    // ColocarEntidad(3, 1, "K");
+    // ColocarEntidad(5, 1, "PB1");
+    // ColocarEntidad(5, 2, "PB1");
+    // ColocarEntidad(1, 2, "S"); */
 
-    //Habitación 2
+    // //Habitación 2
     ColocarEntidad(30, 2, "O");
     ColocarEntidad(34, 6, "O");
     ColocarEntidad(33, 33, "O");
@@ -515,7 +515,7 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(53, 5, "C");
     ColocarEntidad(32, 23, "C");
 
-    //Habitación 3
+    // //Habitación 3
     ColocarEntidad(69, 2, "O");
     ColocarEntidad(61, 8, "O");
     ColocarEntidad(87, 24, "O");
@@ -537,7 +537,7 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(88, 28, "E");
     ColocarEntidad(88, 27, "E");
 
-    //Habitación 4
+    // //Habitación 4
 
     ColocarEntidad(60, 41, "O");
     ColocarEntidad(56, 46, "O");
@@ -564,11 +564,13 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(68, 57, "E");
     ColocarEntidad(67, 57, "E");
 
-    //Habitación 5
+    // //Habitación 5
 
     ColocarEntidad(36, 55, "C");
+
     ColocarEntidad(36, 45, "O");
-    ColocarEntidad(35, 43, "O");
+    ColocarEntidad(37, 43, "O");
+
     ColocarEntidad(36, 41, "E");
     ColocarEntidad(36, 42, "E");
     ColocarEntidad(36, 43, "E");
@@ -599,7 +601,87 @@ void Nivel::CargarNivel1(){
 
     
 
-    //Habitación 2
+    // //Habitación 6
+    ColocarEntidad(6, 52, "C");
+    ColocarEntidad(12, 64, "R");
+    ColocarEntidad(12, 65, "R");
+    ColocarEntidad(12, 66, "R");
+    ColocarEntidad(12, 67, "R");
+    ColocarEntidad(12, 68, "R");
+    ColocarEntidad(12, 69, "R");
+    ColocarEntidad(12, 70, "R");
+    ColocarEntidad(12, 71, "R");
+    ColocarEntidad(12, 72, "R");
+    ColocarEntidad(12, 73, "R");
+    ColocarEntidad(12, 74, "R");
+    ColocarEntidad(12, 75, "R");
+    ColocarEntidad(12, 76, "R");
+    ColocarEntidad(12, 77, "R");
+    ColocarEntidad(12, 78, "R");
+    ColocarEntidad(13, 64, "R");
+    ColocarEntidad(13, 65, "R");
+    ColocarEntidad(13, 66, "R");
+    ColocarEntidad(13, 67, "R");
+    ColocarEntidad(13, 68, "R");
+    ColocarEntidad(13, 69, "R");
+    ColocarEntidad(13, 70, "R");
+    ColocarEntidad(13, 71, "R");
+    ColocarEntidad(13, 72, "R");
+    ColocarEntidad(13, 73, "R");
+    ColocarEntidad(13, 74, "R");
+    ColocarEntidad(13, 75, "R");
+    ColocarEntidad(13, 76, "R");
+    ColocarEntidad(13, 77, "R");
+    ColocarEntidad(13, 78, "R");
+
+
+
+    
+
+
+
+    
+
+    ColocarEntidad(21, 41, "E");
+    ColocarEntidad(19, 41, "E");
+    ColocarEntidad(18, 41, "E");
+    ColocarEntidad(17, 41, "E");
+    ColocarEntidad(16, 41, "E");
+    ColocarEntidad(15, 41, "E");
+    ColocarEntidad(14, 41, "E");
+
+    ColocarEntidad(21, 42, "E");
+    ColocarEntidad(19, 42, "E");
+    ColocarEntidad(18, 42, "E");
+    ColocarEntidad(17, 42, "E");
+    ColocarEntidad(16, 42, "E");
+    ColocarEntidad(15, 42, "E");
+    ColocarEntidad(14, 42, "E");
+
+    ColocarEntidad(21, 43, "E");
+    ColocarEntidad(19, 43, "E");
+    ColocarEntidad(18, 43, "E");
+    ColocarEntidad(17, 43, "E");
+    ColocarEntidad(16, 43, "E");
+    ColocarEntidad(15, 43, "E");
+    ColocarEntidad(14, 43, "E");
+
+    ColocarEntidad(21, 44, "E");
+    ColocarEntidad(19, 44, "E");
+    ColocarEntidad(18, 44, "E");
+    ColocarEntidad(17, 44, "E");
+    ColocarEntidad(16, 44, "E");
+    ColocarEntidad(15, 44, "E");
+    ColocarEntidad(14, 44, "E");
+
+    ColocarEntidad(14, 45, "E");
+    ColocarEntidad(14, 46, "E");
+
+
+
+
+
+
 
     //Habitación 2
 
