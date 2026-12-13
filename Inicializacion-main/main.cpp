@@ -489,7 +489,7 @@ void Nivel::CargarNivel1(){
     //Habitación 1
 
 
-    ColocarEntidad(1, 109, "P");
+    ColocarEntidad(48, 95, "P");
     ColocarEntidad(2, 20, "O");
     ColocarEntidad(9, 2, "O");
     ColocarEntidad(21, 4, "E");
@@ -602,9 +602,6 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(36, 36, "E");
 
 
-
-    
-
     // // //Habitación 6
     ColocarEntidad(6, 52, "C");
     ColocarEntidad(12, 64, "R");
@@ -674,11 +671,6 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(14, 46, "E");
 
 
-
-
-
-
-
     //Habitación 7
     ColocarEntidad(1, 115, "C");
     ColocarEntidad(2, 115, "R");
@@ -701,6 +693,45 @@ void Nivel::CargarNivel1(){
     ColocarEntidad(9, 116, "R");
 
 
+    //Habitación 8
+    ColocarEntidad(26, 109, "C");
+    ColocarEntidad(35, 107, "C");
+
+    ColocarEntidad(28, 111, "O");
+
+    ColocarEntidad(25, 111, "E");
+    ColocarEntidad(26, 111, "E");
+    ColocarEntidad(27, 111, "E");
+    ColocarEntidad(35, 116, "E");
+    ColocarEntidad(35, 115, "E");
+    ColocarEntidad(36, 115, "E");
+    ColocarEntidad(36, 116, "E");
+    ColocarEntidad(43, 95,  "E");
+    ColocarEntidad(44, 95,  "E");
+    ColocarEntidad(43, 96,  "E");
+    ColocarEntidad(44, 96,  "E");
+    ColocarEntidad(43, 97,  "E");
+    ColocarEntidad(44, 97,  "E");
+    ColocarEntidad(43, 98,  "E");
+    ColocarEntidad(44, 98,  "E");
+    ColocarEntidad(43, 99,  "E");
+    ColocarEntidad(44, 99,  "E");
+    ColocarEntidad(50, 89,  "E");
+    ColocarEntidad(50, 88,  "E");
+    ColocarEntidad(49, 89,  "E");
+    ColocarEntidad(49, 88,  "E");
+    ColocarEntidad(48, 89,  "E");
+    ColocarEntidad(48, 88,  "E");
+
+
+    ColocarEntidad(40, 94, "R");
+    ColocarEntidad(40, 93, "R");
+    ColocarEntidad(41, 94, "R");
+    ColocarEntidad(41, 93, "R");
+    ColocarEntidad(39, 93, "R");
+    ColocarEntidad(39, 92, "R");
+    ColocarEntidad(42, 93, "R");
+    ColocarEntidad(42, 92, "R");
 
 
 
@@ -708,10 +739,6 @@ void Nivel::CargarNivel1(){
 
 
 
-
-    //Habitación 2
-
-    //Habitación 2
 
     //Habitación 2
 
