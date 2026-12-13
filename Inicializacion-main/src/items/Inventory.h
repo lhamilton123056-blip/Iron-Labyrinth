@@ -46,6 +46,7 @@ public:
     int CantidadItems() const {
         return (int)items.size();
     }
+    const std::vector<Item*>& ObtenerItems() const { return items; }
 
     // Sobrecarga del operador << 
     // permite hacer std::cout << miInventario para ver todo el contenido de una
