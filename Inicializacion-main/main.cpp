@@ -13,6 +13,7 @@
 #include "ayuda.h"
 #include "record.h"
 #include "Objetivos.h"
+#include "cola_turnos.h" // min-heap para ordenar los turnos de los enemigos
 
 // ######################## ESTADO DEL JUEGO EN VENTANAS ##############
 enum EstadoJuego{
@@ -185,32 +186,39 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     if (jugador.QuiereCurarse()) equipo.UsarPocion(TipoPocion::CURACION, jugador);
     if (jugador.QuiereResistencia()) equipo.UsarPocion(TipoPocion::RESISTENCIA, jugador);
 
-    // Los enemigos piensan segun su tipo: casilla del jugador -> ruta del BFS -> caminar
+    // Los enemigos se actualizan por prioridad: los mas cercanos al jugador actuan primero.
     Vector2 centro = jugador.ObtenerCentro();
     Casilla casillaJugador = PixelACasilla(centro.x, centro.y);
     monticulos.Actualizar(dt, mapa, centro);   // sacan zombies si el jugador esta cerca
-    for(Enemigo *e : enemigos){
-        if(!e->EstaVivo()) continue;   // los enemigos muertos ya no hacen nada
 
-        // Si el jugador esta atacando y su golpe toca al enemigo, le quita vida.
-        // Puño: 1. Con espada equipada: el daño de la espada (y gasta 1 de durabilidad).
-        // Solo cuenta si el enemigo no esta inmune, para no gastar la espada en golpes que no hacen nada.
-        if(jugador.EstaAtacando() && !e->EstaInmune() && CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e->ObtenerHitbox())){
+    ColaTurnosEnemigos colaTurnos;
+    colaTurnos.CargarEnemigosVivos(enemigos, centro);
+
+    while (!colaTurnos.Vacia()) {
+        Enemigo* e = colaTurnos.Siguiente();
+        if (e == nullptr || !e->EstaVivo()) continue;
+
+        // El jugador puede eliminar al enemigo antes de que llegue su turno.
+        // Si ocurre, no se le permite pensar, moverse ni atacar en este frame.
+        if (jugador.EstaAtacando() && !e->EstaInmune() &&
+            CheckCollisionRecs(jugador.ObtenerZonaAtaque(), e->ObtenerHitbox())) {
             e->RecibirDano(equipo.Golpear());
+
             if (!e->EstaVivo()) {
-            puntos += 100;
-         if (puntos > record) {
-         record = puntos;
-         archivoRecord.guardar(record);
-              }
-          }
+                puntos += 100;
+                if (puntos > record) {
+                    record = puntos;
+                    archivoRecord.guardar(record);
+                }
+            }
         }
+
+        if (!e->EstaVivo()) continue;
 
         e->Pensar(mapa, casillaJugador);   // zombie: persigue. robot: patrulla (y persigue si te ve)
         e->Mover(dt);
         e->ActualizarAnimacion(dt);
-        e->Atacar(jugador, dt);   // si esta pegado al jugador, le quita vida
-        
+        e->Atacar(jugador, dt);            // si esta pegado al jugador, le quita vida
     }
 
     BeginDrawing();
