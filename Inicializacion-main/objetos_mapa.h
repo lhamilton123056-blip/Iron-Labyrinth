@@ -135,15 +135,40 @@ public:
             contador++;
         }
 
+        int indiceCofre = 0;
         for (Vector2 p : nivel.Cofres()) {
             const std::string idCerradura = "";   // cofres sin llave
             if (!idCerradura.empty()) acceso.RegistrarCerradura(idCerradura);
             Cofre* cofre = new Cofre(p, idCerradura);
-            for (int k = 0; k < 3; k++) cofre->ColocarItemEnSlot(k, CrearEspada(k, {0, 0}));
+
+            // Se conservan las espadas que ya tenia cada cofre.
+            for (int k = 0; k < 3; k++) {
+                cofre->ColocarItemEnSlot(k, CrearEspada(k, {0, 0}));
+            }
             if (CofreTraeLlave(p)) {
                 cofre->ColocarItemEnSlot(3, new Llave(900, "Llave", {0, 0}));
             }
+
+            // Recompensas de pociones en cofres alternos para que el botin
+            // no sea identico en todas las habitaciones. Slot 3 queda reservado
+            // para la llave cuando corresponda.
+            if (indiceCofre % 2 == 0) {
+                const int curacion = (indiceCofre % 3 == 0) ? 25 :
+                                     (indiceCofre % 3 == 1) ? 50 : 100;
+                const char* nombre = (curacion == 100) ? "Pocion grande" :
+                                     (curacion == 50) ? "Pocion mediana" : "Pocion pequena";
+                cofre->ColocarItemEnSlot(4, Pocion::CrearCuracion(
+                    400 + indiceCofre, nombre, {0, 0}, curacion));
+
+                // Algunas habitaciones tambien guardan una pocion de resistencia.
+                if (indiceCofre % 4 == 0) {
+                    cofre->ColocarItemEnSlot(5, Pocion::CrearResistencia(
+                        500 + indiceCofre, "Pocion de resistencia", {0, 0}, 30.0f));
+                }
+            }
+
             cofres.push_back(cofre);
+            ++indiceCofre;
         }
 
         for (int i = 1; i <= 9; i++) {
