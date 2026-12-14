@@ -129,6 +129,18 @@ void Enemigo::Mover(float dt) {
 }
 
 // La vida y la inmunidad son de Personaje. Aqui solo se agrega que, al morir, deja la ruta.
+// Vuelve a empezar: ademas de lo de Personaje (posicion, vida), olvida su ruta y su golpe
+void Enemigo::Reiniciar() {
+    Personaje::Reiniciar();
+    ruta.clear();
+    indiceRuta = 0;
+    ultimoObjetivo = {-1, -1};
+    tieneObjetivo = false;
+    atacando = false;
+    tiempoAtaque = 0.0f;
+    tiempoParaAtacar = 0.6f;   // igual que al aparecer: un momento antes de golpear
+}
+
 void Enemigo::RecibirDano(int cantidad) {
     Personaje::RecibirDano(cantidad);
     if (!vivo) {

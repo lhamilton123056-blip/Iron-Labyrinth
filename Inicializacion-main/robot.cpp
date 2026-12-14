@@ -56,6 +56,12 @@ void Robot::Pensar(const Mapa& mapa, Casilla casillaJugador) {
     }
 }
 
+void Robot::Reiniciar() {
+    Enemigo::Reiniciar();
+    estado = Estado::PATRULLA;
+    indicePunto = 0;
+}
+
 void Robot::Dibujar() {
     Enemigo::Dibujar();   // sprite + barra de vida
     if (EstaVivo() && estado == Estado::PERSIGUE) {

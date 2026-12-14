@@ -23,5 +23,6 @@ class Robot : public Enemigo {
         void Pensar(const Mapa& mapa, Casilla casillaJugador) override;   // patrulla / persigue
         const char* PrefijoSprites() const override;                      // imagenes del robot
         void Dibujar() override;                                          // agrega un "!" cuando persigue
+        void Reiniciar() override;                                        // vuelve a patrullar desde el inicio
         Estado ObtenerEstado() const;
 };

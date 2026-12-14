@@ -46,6 +46,7 @@ class Enemigo : public Personaje {
         void LiberarRecursos() override;     // libera tambien las imagenes del golpe
         void Dibujar() override;             // dibuja como Personaje y le agrega la barra de vida
         void RecibirDano(int cantidad) override;   // la vida es de Personaje; aqui ademas deja de seguir su ruta
+        void Reiniciar() override;           // vuelve a su casilla inicial con la vida llena y sin ruta
 
         // ---- polimorfismo: cada tipo de enemigo redefine estas dos ----
         virtual void Pensar(const Mapa& mapa, Casilla casillaJugador);   // zombie: persigue
