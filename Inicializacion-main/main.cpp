@@ -8,6 +8,7 @@
 #include "robot.h"         // Robot: otro tipo de enemigo (patrulla)
 #include "equipo.h"         // inventario del jugador y su espada equipada
 #include "objetos_mapa.h"  // espadas en el piso y cofre (clases de Chris en src/items)
+#include "monticulos.h"    // monticulos de los que salen zombies mientras el jugador este cerca
 #include "conversion.h"   // de pixeles a casillas del mapa
 #include "ayuda.h"
 #include "record.h"
@@ -27,7 +28,7 @@ enum EstadoJuego{
 // ####################################################################
 bool Boton(Rectangle area, const char* texto);
 void DibujarMenu(Texture2D fondo, EstadoJuego &estado);
-void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara);
+void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Monticulos &monticulos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara);
 bool DibujarDerrota(EstadoJuego &estado);
 void DibujarPausa(EstadoJuego &estado);
 //########################################################################
@@ -92,9 +93,16 @@ int main(){
     for(Vector2 aparicion : nivel.Robots()){     // un robot en cada R (patrulla)
         enemigos.push_back(new Robot(aparicion.x, aparicion.y, 70.0f, 12, puntosPatrulla));
     }
+
+    // Monticulos: de cada M del mapa salen zombies mientras el jugador este cerca.
+    // Sus zombies se agregan a 'enemigos' (por eso va antes de cargar las texturas de abajo)
+    Monticulos monticulos;
+    monticulos.Crear(nivel, mapa, enemigos);
+
     for(Enemigo *e : enemigos){
         e->CargarTexturas();
     }
+    monticulos.CargarTexturas();
 
     // Objetos de Chris: espadas en el piso (las O) y un cofre (la C) del dibujo del nivel
     ObjetosMapa objetos;
@@ -116,7 +124,7 @@ int main(){
                 // }
                 break;
             case JUGANDO:
-                jugando(estadoActual,jugador, enemigos, objetos, equipo, mapa, dt, nivel, camara);
+                jugando(estadoActual,jugador, enemigos, objetos, monticulos, equipo, mapa, dt, nivel, camara);
                 if(!jugador.EstaVivo()){
                     estadoActual = DERROTA;    
                 }
@@ -128,6 +136,7 @@ int main(){
                     for(Enemigo *e : enemigos){
                         e->Reiniciar();
                     }
+                    monticulos.Reiniciar();   // los zombies de los monticulos vuelven a quedar apagados
                     estadoActual = JUGANDO;
                 }
             break;
@@ -150,6 +159,7 @@ int main(){
     UnloadTexture(fondo);
     nivel.LiberarRecursos();// liberamos las texturas del nivel
     objetos.LiberarTexturas();// liberamos las imagenes de las espadas y del cofre
+    monticulos.LiberarTexturas();// y la del monticulo
     jugador.LiberarRecursos();// liberamos las texturas del jugador
    
     for(Enemigo *e : enemigos){
@@ -161,7 +171,7 @@ int main(){
 }
 
 // #################################################################################
-void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara){
+void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> &enemigos, ObjetosMapa &objetos, Monticulos &monticulos, Equipo &equipo, const Mapa &mapa, float dt, Nivel &nivel, Camera2D &camara){
     jugador.Mover(dt);
     jugador.Chocar(nivel);
     if (objetos.ChocaConPuertaBloqueada(jugador.CajaDeChoque())) {
@@ -178,6 +188,7 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     // Los enemigos piensan segun su tipo: casilla del jugador -> ruta del BFS -> caminar
     Vector2 centro = jugador.ObtenerCentro();
     Casilla casillaJugador = PixelACasilla(centro.x, centro.y);
+    monticulos.Actualizar(dt, mapa, centro);   // sacan zombies si el jugador esta cerca
     for(Enemigo *e : enemigos){
         if(!e->EstaVivo()) continue;   // los enemigos muertos ya no hacen nada
 
@@ -209,6 +220,7 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     BeginMode2D(camara);
 
     nivel.Dibujar();
+    monticulos.Dibujar();   // los monticulos van sobre el piso y debajo de los personajes
     objetos.Dibujar();
 
     for(Enemigo *e : enemigos){
