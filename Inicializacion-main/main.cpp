@@ -72,7 +72,7 @@ int main(){
     };
 
     camara.rotation = 0.0f;//no queremos rotar en el mapa, asi que lo dejamos en cero
-    camara.zoom = 1.0f;// poquito de zoom
+    camara.zoom = 2.0f;// poquito de zoom
 
 
 
