@@ -26,22 +26,23 @@ protected:
     bool vivo;
     float tiempoInmune;        // tiempo que le queda de inmunidad despues de un golpe
     float duracionInmunidad;
-    float multiplicadorDano;
-    float tiempoResistencia;
-    float danoAcumulado;
     Vector2 posicionInicial;   // cuanto dura la inmunidad tras recibir un golpe
+
+    // ---- pociones de resistencia ----
+    float tiempoResistencia;        // segundos que le quedan al efecto (0 = sin efecto)
+    float porcentajeDanoResistencia;// fraccion del dano que recibe mientras dura (0.5 = la mitad)
+    float danoPendiente;            // el dano "en fracciones" que todavia no se resta de la vida
 
     // Los hijos la llaman en su Mover() para que la inmunidad se vaya acabando
     void ActualizarInmunidad(float dt) {
         if (tiempoInmune > 0.0f) tiempoInmune -= dt;
-        if (tiempoResistencia > 0.0f) {
-            tiempoResistencia -= dt;
-            if (tiempoResistencia <= 0.0f) { multiplicadorDano = 1.0f; }
-        }
+        if (tiempoResistencia > 0.0f) tiempoResistencia -= dt;
     }
     // Rojo mientras es inmune (acaba de recibir un golpe), blanco normal
     Color ColorTinte() const {
-        return (tiempoInmune > 0.0f) ? RED : WHITE;
+        if (tiempoInmune > 0.0f) return RED;                    // acaba de recibir un golpe
+        if (tiempoResistencia > 0.0f) return Color{150, 210, 255, 255};   // pocion de resistencia activa
+        return WHITE;
     }
 
     // Carga la imagen de reposo y las 8 de caminar de un personaje.
@@ -73,9 +74,10 @@ public:
         vivo = true;
         tiempoInmune = 0.0f;
         duracionInmunidad = 0.5f;
-        multiplicadorDano = 1.0f;
+
         tiempoResistencia = 0.0f;
-        danoAcumulado = 0.0f;
+        porcentajeDanoResistencia = 1.0f;
+        danoPendiente = 0.0f;
     }
     virtual ~Personaje() {}
 
@@ -117,10 +119,17 @@ public:
     // varios cuadros) no lo mata de una vez. Si la vida llega a 0, muere.
     virtual void RecibirDano(int cantidad) {
         if (!vivo || tiempoInmune > 0.0f) return;
-        danoAcumulado += cantidad * multiplicadorDano;
-        int danoReal = (int)danoAcumulado;
-        danoAcumulado -= danoReal;
-        vida -= danoReal;
+
+        // Con resistencia solo se recibe una parte del dano. Como la vida es un numero entero,
+        // las fracciones se acumulan: con 0.5, cada dos golpes de 1 se pierde 1 de vida.
+        if (tiempoResistencia > 0.0f) {
+            float total = cantidad * porcentajeDanoResistencia + danoPendiente;
+            int entero = (int)total;
+            danoPendiente = total - entero;
+            cantidad = entero;
+        }
+
+        vida -= cantidad;
         tiempoInmune = duracionInmunidad;
         if (vida <= 0) {
             vida = 0;
@@ -154,26 +163,37 @@ public:
     }
 
     bool EstaVivo() const { return vivo; }
-    void Curar(int cantidad) {  
+    virtual void Reiniciar() {
+        posicion = posicionInicial;
+        vida = vidaMaxima;
+        vivo = true;
+        tiempoInmune = 0.0f;
+        tiempoResistencia = 0.0f;
+        danoPendiente = 0.0f;
+        moviendose = false;
+    }
+
+    // Lo deja "apagado": ni se mueve ni se dibuja (como si estuviera muerto). Reiniciar() lo vuelve a activar.
+    virtual void Desactivar() {
+        vivo = false;
+        moviendose = false;
+    }
+
+    // ---- pociones (las usan las clases de src/items/Pocion) ----
+    // Recupera vida sin pasar de la maxima. Un personaje muerto no se cura.
+    void Curar(int cantidad) {
         if (!vivo) return;
         vida += cantidad;
         if (vida > vidaMaxima) vida = vidaMaxima;
     }
-    void ActivarResistencia(float duracionSegundos, float multiplicador) {
-        multiplicadorDano = multiplicador;
-        tiempoResistencia = duracionSegundos;
-    }
 
-    virtual void Reiniciar() {
-    posicion = posicionInicial;  
-    vida = vidaMaxima;            
-    vivo = true;
-    tiempoInmune = 0.0f;
-    multiplicadorDano = 1.0f;
-    tiempoResistencia = 0.0f;
-    danoAcumulado = 0.0f;
-    moviendose = false;
-}
+    // Durante 'duracion' segundos solo recibe 'porcentajeDano' del dano (0.5 = la mitad)
+    void ActivarResistencia(float duracion, float porcentajeDano) {
+        tiempoResistencia = duracion;
+        porcentajeDanoResistencia = porcentajeDano;
+        danoPendiente = 0.0f;
+    }
+    bool TieneResistencia() const { return tiempoResistencia > 0.0f; }
     bool EstaInmune() const { return tiempoInmune > 0.0f; }   // acaba de recibir un golpe
     int ObtenerVida() const { return vida; }
     int ObtenerVidaMaxima() const { return vidaMaxima; }
