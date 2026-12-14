@@ -39,6 +39,19 @@ private:
         return new Espada(indice + 1, nombres[indice], posicion, materiales[indice]);
     }
 
+    // (fila, col) del primer cofre de cada habitacion que SI tiene chances de traer llave
+    static bool CofreTraeLlave(Vector2 posicionCofre) {
+        static const std::pair<int,int> COFRES_CON_LLAVE[] = {
+            {7, 6}, {53, 5}, {88, 10}, {63, 51}, {36, 55}, {6, 52}, {1, 115}, {26, 109}
+        };
+        int fila = (int)(posicionCofre.y / TAM_CASILLA);
+        int col  = (int)(posicionCofre.x / TAM_CASILLA);
+        for (const auto& rc : COFRES_CON_LLAVE) {
+            if (rc.first == fila && rc.second == col) return true;
+        }
+        return false;
+    }
+
     static Rectangle RectanguloDeSlot(int i) {
         return {
             (float)(INTERFAZ_X + 10 + (i % Cofre::COLUMNAS) * 44),
@@ -104,12 +117,9 @@ public:
             sueltos.push_back(CrearEspada((int)(i % 3), posiciones[i]));
         }
         
-        int indiceLlave = 0;
+        int idLlave = 100;
         for (Vector2 p : nivel.Llaves()) {
-            std::string id = "puerta_" + std::to_string(indiceLlave + 1);
-            std::string nombre = "Llave " + std::to_string(indiceLlave + 1);
-            sueltos.push_back(new Llave(100 + indiceLlave, nombre, p, id));
-            indiceLlave++;
+            sueltos.push_back(new Llave(idLlave++, "Llave", p));
         }
 
         int contador = 0;
@@ -130,6 +140,9 @@ public:
             if (!idCerradura.empty()) acceso.RegistrarCerradura(idCerradura);
             Cofre* cofre = new Cofre(p, idCerradura);
             for (int k = 0; k < 3; k++) cofre->ColocarItemEnSlot(k, CrearEspada(k, {0, 0}));
+            if (CofreTraeLlave(p)) {
+                cofre->ColocarItemEnSlot(3, new Llave(900, "Llave", {0, 0}));
+            }
             cofres.push_back(cofre);
         }
 
@@ -212,9 +225,6 @@ public:
             } else if (cercano != nullptr) {
                 if (cercano->InterfazEstaAbierta()) {
                     cercano->CerrarInterfaz();
-                } else if (cercano->EstaBloqueado() &&
-                        !acceso.Desbloquear(cercano->GetIdCerradura(), equipo.ObtenerInventario())) {
-                    equipo.Avisar("Cofre cerrado: falta la llave");
                 } else {
                     cercano->AbrirInterfaz();
                 }

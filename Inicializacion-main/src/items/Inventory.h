@@ -81,12 +81,4 @@ public:
             if (items[i] == item) { items.erase(items.begin() + i); return; }
         }
     }
-
-    Llave* BuscarLlave(const std::string& idCerradura) const {
-        for (Item* item : items) {
-            Llave* l = dynamic_cast<Llave*>(item);
-            if (l != nullptr && l->GetIdCerradura() == idCerradura) return l;
-        }
-        return nullptr;
-    }
 };

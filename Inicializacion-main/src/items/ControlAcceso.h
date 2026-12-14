@@ -26,9 +26,14 @@ public:
     bool Desbloquear(const std::string& idCerradura, Inventory& inventario) {
         if (!EstaBloqueada(idCerradura)) return true;
 
-        Llave* llave = inventario.BuscarLlave(idCerradura);
-        if (llave == nullptr) return false;   // no trae la llave correcta
+        // Ya no busca una llave especifica: cualquier Llave en el inventario sirve
+        Item* cualquierLlave = inventario.Buscar([](const Item* it) {
+            return dynamic_cast<const Llave*>(it) != nullptr;
+        });
+        if (cualquierLlave == nullptr) return false;
 
+        inventario.Extraer(cualquierLlave);
+        delete cualquierLlave;   // se gasta: desaparece para siempre
         bloqueada[idCerradura] = false;
         return true;
     }
