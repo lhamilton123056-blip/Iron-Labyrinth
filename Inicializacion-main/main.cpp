@@ -509,7 +509,7 @@ void Nivel::CargarNivel1(){
     //Habitación 1
 
 
-    ColocarEntidad(27, 111, "P");// PARA PONER AL JUGADOR EN LA HABITACIÓN 1 ES CON (1,1, "P")
+    ColocarEntidad(1, 1, "P");// PARA PONER AL JUGADOR EN LA HABITACIÓN 1 ES CON (1,1, "P")
     ColocarEntidad(2, 20, "O");
     ColocarEntidad(9, 2, "O");
     ColocarEntidad(21, 4, "E");
