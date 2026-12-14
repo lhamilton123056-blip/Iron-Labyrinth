@@ -236,15 +236,15 @@ void jugando(EstadoJuego &estadoActual, Jugador &jugador, std::vector<Enemigo*> 
     }
 
     jugador.Dibujar();
-    int llaves = 0, derrotados = 0;
-    for(Item* item : equipo.ObtenerInventario().ObtenerItems()){
-        if(dynamic_cast<Llave*>(item) != nullptr) llaves++;
-    }
+    
+    int derrotados = 0;
+
     for(Enemigo *e : enemigos){
         if(!e->EstaVivo()) derrotados++;
     }
+
     Objetivos objetivos;
-    objetivos.Actualizar(llaves, derrotados);
+    objetivos.Actualizar(equipo.ObtenerLlavesRecogidas(), derrotados);
 
     Vector2 s = nivel.Salida();
     if(s.x > 0){   // solo si el mapa tiene una "S"

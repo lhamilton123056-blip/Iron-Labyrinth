@@ -4,6 +4,7 @@
 #include "src/items/Inventory.h"
 #include "src/items/Espada.h"
 #include "src/items/Pocion.h"
+#include "src/items/Llave.h"
 
 // Lo que lleva el jugador: su inventario y la espada que tiene equipada.
 // (Vive aparte de Jugador para no tocar player.h; main.cpp tiene un Equipo y se lo pasa a quien lo necesite.)
@@ -14,7 +15,7 @@ private:
     std::string aviso;         // mensaje corto en pantalla ("Recogiste: ...")
     float tiempoAviso;
     bool inventarioAbierto = false;
-
+    int llavesRecogidas = 0;
 
 public:
     Equipo() : espada(nullptr), tiempoAviso(0.0f) {}
@@ -26,6 +27,7 @@ public:
     Inventory& ObtenerInventario() { return inventario; }
     Espada* EspadaEquipada() const { return espada; }
     bool InventarioAbierto() const { return inventarioAbierto; }
+    int ObtenerLlavesRecogidas() const { return llavesRecogidas; }
 
     // Lo mete al inventario y, si es una espada mejor que la equipada, la equipa
     void Guardar(Item* item) {
@@ -36,15 +38,18 @@ public:
     // Para items que ya entraron al inventario por otro camino (por ejemplo, desde el cofre)
     void Registrar(Item* item) {
         Avisar("Recogiste: " + item->GetNombre());
-        Espada* nueva = dynamic_cast<Espada*>(item);   // solo las espadas se equipan
-        if (nueva == nullptr) return;
-
+        if (dynamic_cast<Llave*>(item) != nullptr) {
+            llavesRecogidas++;
+        }
+        Espada* nueva = dynamic_cast<Espada*>(item);
+        if (nueva == nullptr) { return; }
         bool esMejor = (espada == nullptr) || espada->EstaRota() || nueva->GetDanio() > espada->GetDanio();
         if (esMejor) {
             espada = nueva;
             Avisar(nueva->GetNombre() + " equipada");
         }
     }
+
 
     // Dano de UN golpe que si le llego al enemigo. Con espada: su dano, y gasta 1 de durabilidad.
     // Sin espada (o si esta rota): puno, 1 de dano.

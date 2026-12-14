@@ -170,11 +170,14 @@ public:
             cofres.push_back(cofre);
             ++indiceCofre;
         }
-
+        
         for (int i = 1; i <= 9; i++) {
             std::string token = "PB" + std::to_string(i);
+
             for (Vector2 p : nivel.BuscarPuerta(token)) {
-                std::string id = "puerta_" + std::to_string(i);
+                int fila = (int)(p.y / TAM_CASILLA);
+                int columna = (int)(p.x / TAM_CASILLA);
+                std::string id = "puerta_" + std::to_string(fila) + "_" + std::to_string(columna);
                 acceso.RegistrarCerradura(id);
                 puertas.push_back(Puerta(p, id));
             }

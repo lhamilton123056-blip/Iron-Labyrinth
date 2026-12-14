@@ -4,8 +4,8 @@
 // Los 3 objetivos del juego: juntar llaves, derrotar enemigos y terminar el juego
 class Objetivos {
 private:
-    int llaves = 0;
-    int derrotados = 0;
+    int llaves = 1;
+    int derrotados = 10;
 
 public:
     static constexpr int META_LLAVES = 3;
